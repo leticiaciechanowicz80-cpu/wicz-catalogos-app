@@ -17,151 +17,136 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      height: 100%;
-      height: 100dvh;
       margin: 0;
       padding: 0;
-      background-color: #f4f5f8;
-      color: #0f172a;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      height: 100%;
+      width: 100%;
       overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .google-cta {
-      background: linear-gradient(135deg, #4353e8 0%, #5b6af0 100%);
-      box-shadow: 0 10px 25px -5px rgba(67, 83, 232, 0.45);
-      transition: transform 0.14s ease, filter 0.14s ease;
+    /* Botón flotante azul estilo Google */
+    .google-cta-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .google-cta:active { transform: scale(0.98); }
-    .google-cta:hover { filter: brightness(1.06); }
+    .google-cta-btn:active {
+      transform: scale(0.98);
+    }
 
+    /* Punto verde Live */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
     .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      background-color: #16a34a;
-      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
-      animation: livePulse 2s infinite;
-    }
-
-    @keyframes livePulse {
-      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6); }
-      70% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+      animation: pulseDot 1.8s ease-in-out infinite;
     }
   </style>
 </head>
+<body class="flex flex-col h-[100dvh] w-screen bg-slate-50">
 
-<body class="flex flex-col max-w-2xl md:max-w-5xl mx-auto bg-white shadow-2xl border-x border-slate-200/80 relative">
-
-  <!-- 1. CABECERA COMPACTA + SOLAPAS -->
-  <header class="shrink-0 bg-white border-b border-slate-200/80 px-2.5 pt-2 pb-1.5 space-y-1.5 z-20" style="padding-top: max(0.5rem, var(--sat));">
+  <!-- BARRA SUPERIOR COMPACTA (Da más espacio al catálogo) -->
+  <header class="bg-white border-b border-slate-200 px-2.5 pt-2 pb-1.5 flex-shrink-0 z-30 shadow-xs space-y-1.5">
+    <!-- Fila 1: Navegación entre plantillas + Pantalla completa + Ayuda -->
     <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 min-w-0">
-        <button id="btnPrevTemplate" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] shrink-0 active:scale-95 transition" title="Anterior">
+      <div class="flex items-center gap-1.5 min-w-0 flex-1">
+        <button id="btnPrev" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0" aria-label="Anterior">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
 
-        <div class="min-w-0 flex items-center gap-1.5">
-          <span class="live-dot shrink-0"></span>
-          <span id="lblTemplateStatus" class="text-xs font-extrabold text-slate-900 truncate">
-            2/13 • Moda Urbana • Aura
+        <div class="flex items-center gap-1.5 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 flex-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot shrink-0"></span>
+          <span id="lblTemplateStatus" class="text-[11px] sm:text-xs font-extrabold text-slate-800 truncate">
+            1/13 • Smash & Grill
           </span>
         </div>
 
-        <button id="btnNextTemplate" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] shrink-0 active:scale-95 transition" title="Siguiente">
+        <button id="btnNext" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0" aria-label="Siguiente">
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btnUserChip" class="hidden items-center gap-1 pl-0.5 pr-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-800 transition" title="Cerrar sesión">
-          <img id="imgUserAvatar" src="" alt="U" class="w-5 h-5 rounded-full object-cover" />
-          <span id="lblUserName" class="max-w-[70px] truncate hidden sm:inline">Usuario</span>
-          <i class="fa-solid fa-right-from-bracket text-[9px] text-rose-500"></i>
-        </button>
-
-        <button id="btnOpenFullscreen" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-[11px]" title="Abrir a pantalla completa">
+        <button id="btnFullscreen" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs" title="Abrir en pantalla completa">
           <i class="fa-solid fa-expand"></i>
         </button>
-
-        <button id="btnOpenHelp" class="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center text-[11px]" aria-label="Cómo funciona">
+        <button id="btnHelp" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs" title="¿Cómo funciona?">
           <i class="fa-regular fa-circle-question"></i>
         </button>
       </div>
     </div>
 
-    <!-- SOLAPAS DE CATEGORÍAS -->
-    <nav id="tabsRow" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5" aria-label="Rubros"></nav>
+    <!-- Fila 2: Solapas por Rubro -->
+    <nav id="tabsRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></nav>
   </header>
 
-  <!-- 2. VISOR EN VIVO DEL CATÁLOGO REAL -->
-  <main class="flex-1 relative bg-slate-100 overflow-hidden">
-    <div id="iframeLoader" class="absolute inset-0 bg-white/85 backdrop-blur-sm z-10 flex flex-col items-center justify-center gap-2 text-slate-500 text-xs font-bold transition-opacity duration-200 pointer-events-none opacity-0">
-      <i class="fa-solid fa-circle-notch fa-spin text-xl text-indigo-600"></i>
-      <span id="lblLoaderText">Cargando catálogo en vivo...</span>
-    </div>
-
+  <!-- VISOR EN VIVO DEL CATÁLOGO (Ocupa casi toda la pantalla) -->
+  <main class="relative flex-1 w-full bg-white overflow-hidden">
     <iframe
       id="catalogFrame"
       src=""
-      title="Vista previa en vivo del catálogo"
-      class="w-full h-full border-0 bg-white block"
-      allow="camera; clipboard-write"
+      title="Vista previa del catálogo"
+      class="w-full h-full border-0 block"
+      allow="fullscreen"
     ></iframe>
   </main>
 
-  <!-- 3. BOTÓN FLOTANTE COMPACTO -->
-  <footer class="shrink-0 bg-white border-t border-slate-200 px-3 pt-2 pb-2 shadow-[0_-8px_20px_rgba(15,23,42,0.06)] z-20" style="padding-bottom: max(0.5rem, var(--sab));">
-    <button id="btnChooseCatalog" class="google-cta w-full py-2.5 px-4 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
-      <span class="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0">
-        <i class="fa-brands fa-google text-[10px] text-rose-500"></i>
+  <!-- BOTÓN FLOTANTE INFERIOR CON GOOGLE (Compacto) -->
+  <footer class="bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-2 pb-2.5 flex-shrink-0 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <button
+      id="btnChooseWithGoogle"
+      type="button"
+      class="google-cta-btn w-full max-w-md mx-auto py-2.5 px-4 rounded-2xl text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2.5"
+    >
+      <span class="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0">
+        <i class="fa-brands fa-google text-rose-500 text-xs"></i>
       </span>
-      <span>Elegir este catálogo para mi negocio</span>
+      <span id="lblGoogleBtnText">Elegir este catálogo para mi negocio</span>
     </button>
-    <p id="lblFooterHint" class="text-[10px] text-slate-400 font-medium text-center mt-1 truncate">
-      Clona este diseño y añade tus productos en 1 minuto
+    <p class="text-[10px] text-slate-500 text-center font-medium mt-1">
+      Cloná este diseño y cargá tus productos en 1 minuto
     </p>
   </footer>
 
   <!-- MODAL DE AYUDA -->
   <div id="modalHelp" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeHelp()">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <h2 class="font-extrabold text-base text-slate-900">¿Cómo funciona?</h2>
-        <button onclick="closeHelp()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-xs">✕</button>
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm text-slate-900">¿Cómo elegir tu catálogo?</h3>
+        <button type="button" onclick="closeHelp()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
       </div>
-      <ol class="space-y-2.5 text-xs text-slate-600 leading-relaxed list-decimal pl-4">
-        <li>Elegí un rubro en las <strong>solapas de arriba</strong> (Comida, Ropa, Salud, Turnos, etc.) y navegá el catálogo real como si fueras un cliente.</li>
-        <li>Usá las flechitas <strong>&lt; &gt;</strong> para cambiar entre las 13 plantillas disponibles.</li>
-        <li>Cuando encuentres la que te gusta, tocá <strong>"Elegir este catálogo para mi negocio"</strong> e iniciá sesión con tu cuenta de Google.</li>
-        <li>Se abrirá tu versión personal lista para subir tus fotos, precios y WhatsApp.</li>
+      <ol class="text-xs text-slate-600 space-y-2 list-decimal pl-4 leading-relaxed">
+        <li>Deslizá las <strong>solapas de arriba</strong> para probar cada rubro en vivo.</li>
+        <li>Navegá los productos, fotos y botones dentro del catálogo real.</li>
+        <li>Cuando encuentres el tuyo, tocá el botón azul <strong>"Elegir este catálogo para mi negocio"</strong> para ingresar con Google y editarlo.</li>
       </ol>
-      <button onclick="closeHelp()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">¡Entendido!</button>
+      <button type="button" onclick="closeHelp()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">
+        ¡Entendido!
+      </button>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toastBox" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+  <!-- TOAST DE NOTIFICACIONES / ERRORES -->
+  <div id="toastBox" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none max-w-[92vw]"></div>
 
   <script>
+    // Configuración Firebase wicz-catalogos (protegida con try/catch)
     const firebaseConfig = {
       apiKey: "AIzaSyD1WAG9Dt9-YQtXHf-R0ZmQDhn-3oXEAMQ",
       authDomain: "wicz-catalogos.firebaseapp.com",
@@ -172,130 +157,124 @@
       measurementId: "G-PR53M4QSD6"
     };
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
+    let auth = null;
+    try {
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+      }
+    } catch (e) {
+      console.warn("Firebase no disponible en vista previa:", e);
     }
-    const auth = firebase.auth();
 
+    // Lista de los 13 catálogos reales
     const TEMPLATES = [
-      { file: "smash-grill.html", title: "Smash & Grill", tab: "Comida" },
-      { file: "aura-showroom.html", title: "Moda Urbana • Aura", tab: "Ropa" },
-      { file: "libreria-matecito.html", title: "Librería Matecito", tab: "Comercio" },
-      { file: "raices-semillas.html", title: "Raíces & Semillas", tab: "Dietética" },
-      { file: "biolab-norte.html", title: "BioLab Norte", tab: "Salud" },
-      { file: "lumiere-estetica.html", title: "Lumière Estética", tab: "Belleza" },
-      { file: "el-barbero.html", title: "El Barbero Pop", tab: "Barbería" },
-      { file: "mundo-magico.html", title: "Mundo Mágico", tab: "Eventos" },
-      { file: "tejiendo-suenos.html", title: "Tejiendo Sueños", tab: "Artesanías" },
-      { file: "estudio-juridico.html", title: "Estudio Jurídico", tab: "Abogados" },
-      { file: "horizon-propiedades.html", title: "Horizon 360°", tab: "Inmobiliaria" },
-      { file: "horizonte-viajes.html", title: "Horizonte Viajes", tab: "Turismo" },
-      { file: "clases-particulares.html", title: "Clases Particulares", tab: "Educación" }
+      { id: "smash-grill", cat: "Comida", name: "Smash & Grill", file: "smash-grill.html" },
+      { id: "aura-showroom", cat: "Ropa", name: "Aura Showroom", file: "aura-showroom.html" },
+      { id: "libreria-matecito", cat: "Comercio", name: "Librería Matecito", file: "libreria-matecito.html" },
+      { id: "raices-semillas", cat: "Dietética", name: "Raíces & Semillas", file: "raices-semillas.html" },
+      { id: "biolab-norte", cat: "Salud", name: "BioLab Norte", file: "biolab-norte.html" },
+      { id: "lumiere-estetica", cat: "Estética", name: "Lumière Estética", file: "lumiere-estetica.html" },
+      { id: "el-barbero", cat: "Estética", name: "El Barbero", file: "el-barbero.html" },
+      { id: "mundo-magico", cat: "Eventos", name: "Mundo Mágico", file: "mundo-magico.html" },
+      { id: "tejiendo-suenos", cat: "Ropa", name: "Tejiendo Sueños", file: "tejiendo-suenos.html" },
+      { id: "horizon-propiedades", cat: "Inmobiliaria", name: "Horizon 360°", file: "horizon-propiedades.html" },
+      { id: "horizonte-viajes", cat: "Turismo", name: "Horizonte Viajes", file: "horizonte-viajes.html" },
+      { id: "estudio-juridico", cat: "Servicios", name: "Estudio Jurídico", file: "estudio-juridico.html" },
+      { id: "clases-particulares", cat: "Servicios", name: "Clases Particulares", file: "clases-particulares.html" }
     ];
 
-    const UNIQUE_TABS = ["Todos", ...Array.from(new Set(TEMPLATES.map(t => t.tab)))];
+    const CATEGORIES = ["Todos", "Comida", "Ropa", "Comercio", "Dietética", "Salud", "Estética", "Eventos", "Inmobiliaria", "Turismo", "Servicios"];
 
-    let activeTab = "Todos";
-    let currentIndex = 1;
-    let currentUser = null;
-
-    const $ = id => document.getElementById(id);
-
-    function showToast(msg) {
-      $("toastBox").innerHTML = `<div class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl whitespace-nowrap">${msg}</div>`;
-      setTimeout(() => { $("toastBox").innerHTML = ""; }, 2800);
-    }
+    let activeCategory = "Todos";
+    let currentIndex = 0;
 
     function getUserSlug(user) {
-      if (!user) return "";
-      const base = (user.email || user.uid || "mi-local").split("@")[0];
-      return base.toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "mi-local";
+      const base = (user && user.email ? user.email.split("@")[0] : "mi-local");
+      return base.toLowerCase().replace(/[^a-z0-9-_]/g, "-").slice(0, 28) || "mi-local";
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toastBox");
+      box.innerHTML = `<div class="${isError ? "bg-rose-600" : "bg-slate-900"} text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl text-center leading-snug">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ""; }, 4200);
     }
 
     function renderTabs() {
-      $("tabsRow").innerHTML = UNIQUE_TABS.map(tab => {
-        const isActive = activeTab === tab;
+      const row = document.getElementById("tabsRow");
+      row.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat;
         return `
-          <button data-tab="${tab}" class="btnTab px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition ${
+          <button type="button" data-cat="${cat}" class="tab-btn px-3.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition shrink-0 ${
             isActive
-              ? "bg-slate-900 text-white shadow-sm"
-              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-          }">
-            ${tab}
-          </button>
+              ? "bg-slate-900 text-white shadow-xs"
+              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          }">${cat}</button>
         `;
       }).join("");
 
-      document.querySelectorAll(".btnTab").forEach(btn => {
+      row.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          activeTab = btn.dataset.tab;
+          activeCategory = btn.dataset.cat;
           renderTabs();
-          if (activeTab !== "Todos") {
-            const idx = TEMPLATES.findIndex(t => t.tab === activeTab);
-            if (idx !== -1) loadTemplate(idx);
+          if (activeCategory !== "Todos") {
+            const firstMatch = TEMPLATES.findIndex(t => t.cat === activeCategory);
+            if (firstMatch !== -1) loadTemplate(firstMatch);
           }
         });
       });
     }
 
     function loadTemplate(index) {
-      currentIndex = (index + TEMPLATES.length) % TEMPLATES.length;
-      const tpl = TEMPLATES[currentIndex];
-      const loader = $("iframeLoader");
-      $("lblLoaderText").textContent = `Cargando ${tpl.title}...`;
-      loader.style.opacity = "1";
+      if (index < 0) index = TEMPLATES.length - 1;
+      if (index >= TEMPLATES.length) index = 0;
+      currentIndex = index;
 
-      $("lblTemplateStatus").textContent = `${currentIndex + 1}/${TEMPLATES.length} • ${tpl.title}`;
-      $("catalogFrame").src = tpl.file;
+      const tpl = TEMPLATES[currentIndex];
+      document.getElementById("lblTemplateStatus").textContent = `${currentIndex + 1}/${TEMPLATES.length} • ${tpl.name}`;
+      document.getElementById("catalogFrame").src = tpl.file;
     }
 
-    $("btnOpenFullscreen").addEventListener("click", () => {
+    // Navegación
+    document.getElementById("btnPrev").addEventListener("click", () => loadTemplate(currentIndex - 1));
+    document.getElementById("btnNext").addEventListener("click", () => loadTemplate(currentIndex + 1));
+
+    // Pantalla completa
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
       const tpl = TEMPLATES[currentIndex];
       window.location.href = tpl.file;
     });
 
-    $("catalogFrame").addEventListener("load", () => {
-      $("iframeLoader").style.opacity = "0";
+    // Modal Ayuda
+    function closeHelp() {
+      document.getElementById("modalHelp").classList.add("hidden");
+      document.getElementById("modalHelp").classList.remove("flex");
+    }
+    document.getElementById("btnHelp").addEventListener("click", () => {
+      document.getElementById("modalHelp").classList.remove("hidden");
+      document.getElementById("modalHelp").classList.add("flex");
     });
 
-    $("btnPrevTemplate").addEventListener("click", () => {
-      activeTab = "Todos";
-      renderTabs();
-      loadTemplate(currentIndex - 1);
-    });
-
+    // Si regresa de signInWithRedirect
     if (auth) {
-      auth.onAuthStateChanged(user => {
-        currentUser = user || null;
-        const chip = $("btnUserChip");
-        if (user) {
-          chip.classList.remove("hidden");
-          chip.classList.add("flex");
-          $("lblUserName").textContent = user.displayName || user.email.split("@")[0];
-          $("imgUserAvatar").src = user.photoURL || `https://placehold.co/64x64/4353e8/ffffff?text=${encodeURIComponent((user.email || "U")[0].toUpperCase())}`;
-          $("lblFooterHint").textContent = `Se abrirá con tu enlace personal (?local=${getUserSlug(user)})`;
-        } else {
-          chip.classList.add("hidden");
-          chip.classList.remove("flex");
-          $("lblFooterHint").textContent = "Clona este diseño y añade tus productos en 1 minuto";
-        }
-      });
+      try {
+        auth.getRedirectResult().then(res => {
+          if (res && res.user) {
+            const tpl = TEMPLATES[currentIndex];
+            const slug = getUserSlug(res.user);
+            window.location.href = `${tpl.file}?local=${encodeURIComponent(slug)}`;
+          }
+        }).catch(err => {
+          if (err && err.code) showToast("Error Google: " + err.code, true);
+        });
+      } catch (e) {}
     }
 
-    $("btnUserChip").addEventListener("click", async () => {
-      if (auth) await auth.signOut();
-      showToast("Sesión cerrada");
-    });
-
-    $("btnChooseCatalog").addEventListener("click", async () => {
+    // Botón flotante: Elegir este catálogo con Google
+    document.getElementById("btnChooseWithGoogle").addEventListener("click", async () => {
       const tpl = TEMPLATES[currentIndex];
       if (!auth) {
-        window.location.href = tpl.file;
-        return;
-      }
-      if (currentUser) {
-        const slug = getUserSlug(currentUser);
-        window.location.href = `${tpl.file}?local=${encodeURIComponent(slug)}`;
+        showToast("Firebase no cargó. Abrilo desde Cloudflare Pages.", true);
         return;
       }
 
@@ -305,20 +284,27 @@
         const slug = getUserSlug(cred.user);
         window.location.href = `${tpl.file}?local=${encodeURIComponent(slug)}`;
       } catch (err) {
-        showToast("No se pudo iniciar sesión con Google");
+        if (err && (
+          err.code === "auth/popup-blocked" ||
+          err.code === "auth/cancelled-popup-request" ||
+          err.code === "auth/operation-not-supported-in-this-environment"
+        )) {
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (rErr) {
+            showToast("Error Google Redirect: " + (rErr?.code || rErr?.message || "desconocido"), true);
+            return;
+          }
+        }
+        showToast("Error Google: " + (err?.code || err?.message || "desconocido"), true);
       }
     });
 
-    function closeHelp() { $("modalHelp").classList.add("hidden"); }
-    $("btnOpenHelp").addEventListener("click", () => {
-      $("modalHelp").classList.remove("hidden");
-      $("modalHelp").classList.add("flex");
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
-      renderTabs();
-      loadTemplate(currentIndex);
-    });
+    // Inicio
+    renderTabs();
+    loadTemplate(0);
   </script>
 </body>
 </html>
