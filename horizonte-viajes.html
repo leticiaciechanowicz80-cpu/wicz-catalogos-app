@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Horizonte Viajes & Aventuras ✈️🌴 • Paquetes Turísticos & Tour 360°</title>
+
+  <!-- Firebase SDKs (Compat 10.12.2) conectados a wicz-catalogos -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: auto !important;
+      -webkit-user-select: auto !important;
+    }
+
+    body {
+      background-color: #061822;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: max(0.35rem, var(--sat));
+      padding-bottom: max(5.2rem, var(--sab));
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(6, 182, 212, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 85% 15%, rgba(251, 113, 133, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 50% 95%, rgba(250, 204, 21, 0.14) 0%, transparent 50%);
+    }
+
+    .touch-btn {
+      min-height: 40px;
+      min-width: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .touch-btn:active { transform: scale(0.95); }
+
+    .tropical-gradient {
+      background: linear-gradient(135deg, #06b6d4 0%, #0284c7 50%, #2563eb 100%);
+    }
+
+    .sunset-gradient {
+      background: linear-gradient(135deg, #f97316 0%, #f43f5e 100%);
+    }
+
+    .glass-card {
+      background: rgba(9, 31, 44, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Visor Panorámico 360° del Destino */
+    #panoViewport {
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      background: #030d14;
+    }
+    #panoViewport:active {
+      cursor: grabbing;
+    }
+    #panoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes floatPin {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+      50% { transform: translate(-50%, -56%) scale(1.06); box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+    }
+    .hotspot-pin {
+      position: absolute;
+      animation: floatPin 2.2s infinite;
+      z-index: 15;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col justify-between max-w-2xl md:max-w-6xl lg:max-w-7xl mx-auto min-h-[100dvh] px-2 md:px-6 relative">
+
+  <!-- CABECERA DE LA AGENCIA DE VIAJES -->
+  <header class="glass-card rounded-2xl p-2.5 md:px-4 flex items-center justify-between flex-shrink-0 z-30 mb-2 shadow-lg">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="lblAgencyIcon" class="w-10 h-10 rounded-2xl sunset-gradient flex items-center justify-center text-white font-black text-xl shadow-md flex-shrink-0">
+        ✈️
+      </div>
+      <div class="truncate">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h1 id="lblAgencyName" class="font-black text-xs sm:text-sm md:text-base tracking-tight text-white truncate">HORIZONTE VIAJES</h1>
+          <span id="badgeMode" class="text-[9px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-mono font-bold uppercase">
+            EXPLORAR 360°
+          </span>
+        </div>
+        <p id="lblAgencySub" class="text-[10px] md:text-xs text-cyan-300 font-medium truncate mt-0.5">
+          🌴 Paquetes, Vuelos, Resorts & Escapadas • Viajá sin preocuparte
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <a href="index.html" class="touch-btn h-9 w-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-cyan-500/30 text-xs" title="Volver a la Vitrina">
+        <i class="fa-solid fa-house"></i>
+      </a>
+
+      <button id="btnToggleAdmin" class="touch-btn h-9 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 font-bold text-xs" title="Acceso Agencia con Google">
+        <i id="iconToggleAdmin" class="fa-brands fa-google mr-1.5 text-xs text-amber-400"></i>
+        <span id="lblToggleAdmin">Entrar con Google</span>
+      </button>
+
+      <button id="btnOpenAgencyCfg" class="hidden touch-btn h-9 w-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-cyan-500/30 text-xs" title="Configurar Agencia y WhatsApp">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- BUSCADOR Y CATEGORÍAS -->
+  <section class="glass-card rounded-2xl p-2.5 md:p-3 mb-2.5 flex-shrink-0 space-y-2 md:space-y-0 md:flex md:items-center md:justify-between md:gap-4">
+    <div class="flex items-center gap-1.5 flex-1">
+      <div class="relative flex-1 flex items-center">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-cyan-400 text-xs"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="¿A dónde querés viajar? (ej: Caribe, Bariloche, Brasil, Cataratas)"
+          class="w-full bg-[#041017] border border-cyan-900 focus:border-cyan-400 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 outline-none"
+        />
+      </div>
+
+      <select id="selSeasonFilter" class="h-9 px-3 rounded-full bg-[#041017] border border-cyan-900 text-amber-300 font-bold text-xs outline-none">
+        <option value="all">Todas las Ofertas</option>
+        <option value="All Inclusive">🍹 All Inclusive</option>
+        <option value="Con Aéreo">✈️ Con Aéreo</option>
+        <option value="Escapada">🚗 Escapada Corta</option>
+      </select>
+    </div>
+
+    <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 md:pb-0"></div>
+  </section>
+
+  <!-- CATÁLOGO RESPONSIVO -->
+  <main class="flex-1 mb-3 overflow-y-auto no-scrollbar">
+    <div id="packagesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"></div>
+  </main>
+
+  <!-- BARRA INFERIOR FLOTANTE -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-[#041118]/95 backdrop-blur-md border-t border-cyan-900/70 px-3 md:px-6 py-2 flex items-center justify-between max-w-2xl md:max-w-6xl lg:max-w-7xl mx-auto md:rounded-t-2xl md:border-x shadow-2xl">
+    <div id="clientDock" class="flex items-center justify-between w-full gap-2">
+      <div class="min-w-0">
+        <span class="text-[11px] md:text-xs font-black text-white block truncate">¿Buscás un destino a medida o cuotas sin interés?</span>
+        <span class="text-[10px] text-cyan-300 block truncate">Armamos tu viaje familiar, en pareja o grupal</span>
+      </div>
+      <button id="btnGeneralWhatsApp" class="touch-btn px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-lg flex items-center gap-1.5 flex-shrink-0">
+        <i class="fa-brands fa-whatsapp text-base"></i>
+        <span>Cotizar Viaje</span>
+      </button>
+    </div>
+
+    <div id="adminDock" class="hidden items-center justify-between w-full gap-1.5">
+      <button id="btnNewPackage" class="touch-btn flex-1 rounded-xl sunset-gradient text-white font-black text-xs shadow">
+        <i class="fa-solid fa-plus mr-1.5"></i> Publicar Paquete 360°
+      </button>
+      <button id="btnCopyAgencyLink" class="touch-btn px-3 rounded-xl bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 font-bold text-xs" title="Copiar enlace público de esta agencia">
+        <i class="fa-solid fa-link mr-1"></i> Link
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL: RECORRIDO PANORÁMICO 360° + CALCULADORA PASAJEROS -->
+  <div id="modalTourViewer" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-0 sm:p-4">
+    <div id="tourModalCard" class="bg-[#061822] w-full max-w-2xl md:max-w-5xl h-full sm:h-[93vh] sm:rounded-3xl overflow-hidden flex flex-col justify-between border border-cyan-800/70 shadow-2xl">
+      <div class="px-3 md:px-5 py-2.5 bg-[#092230] border-b border-cyan-900/70 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="tourBadgeTag" class="text-[9px] font-black uppercase px-2 py-0.5 rounded sunset-gradient text-white">ALL INCLUSIVE</span>
+            <h2 id="tourPkgTitle" class="text-xs sm:text-sm md:text-base font-black text-white truncate">Punta Cana Caribe Total</h2>
+          </div>
+          <span id="tourCurrentSpotLabel" class="text-[10px] md:text-xs text-amber-300 font-mono font-bold block truncate">
+            🌴 Postal actual: Playa Bávaro Arena Blanca
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnToggleAutoRotate" class="touch-btn h-8 px-2.5 rounded-xl bg-cyan-950 text-cyan-300 border border-cyan-700 text-[10px] font-bold" title="Girar automáticamente">
+            <i class="fa-solid fa-rotate mr-1"></i><span>Auto</span>
+          </button>
+          <button id="btnTourFullscreen" class="touch-btn h-8 w-8 rounded-xl bg-cyan-950 text-white border border-cyan-700 text-xs" title="Pantalla Completa">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <button id="btnCloseTour" class="touch-btn h-8 w-8 rounded-xl bg-rose-600 text-white font-bold text-xs">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="panoViewport" class="relative flex-1 min-h-[240px] w-full">
+        <canvas id="panoCanvas"></canvas>
+        <div id="hotspotsLayer" class="absolute inset-0 pointer-events-none"></div>
+
+        <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-cyan-400/30 text-[10px] text-cyan-100 font-bold pointer-events-none flex items-center gap-1.5">
+          <i class="fa-solid fa-compass text-amber-400"></i>
+          <span>Deslizá o arrastrá 360° para explorar • Tocá los puntos</span>
+        </div>
+
+        <div class="absolute bottom-3 right-3 flex items-center gap-1.5 z-20">
+          <button id="btnZoomOut" class="w-8 h-8 rounded-full bg-black/75 text-white border border-white/20 text-xs font-bold">-</button>
+          <button id="btnZoomIn" class="w-8 h-8 rounded-full bg-black/75 text-white border border-white/20 text-xs font-bold">+</button>
+        </div>
+      </div>
+
+      <div class="bg-[#092230] border-t border-cyan-900/70 px-3 md:px-5 py-2 shrink-0 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px] text-cyan-300 font-bold uppercase">
+          <span>📸 Explorar Puntos del Viaje:</span>
+          <span id="lblSpotsCount" class="font-mono text-amber-300">3 vistas 360°</span>
+        </div>
+        <div id="spotsSelectorStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div class="bg-[#041118] border-t border-cyan-900/70 p-3 md:px-5 shrink-0 space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <span class="text-[10px] text-cyan-300 font-bold block" id="tourDuration">🗓️ 8 Días / 7 Noches • Salida desde Ezeiza</span>
+            <p id="tourIncludes" class="text-[10px] text-slate-300 mt-0.5">✈️ Aéreo + 🏨 Hotel 5★ + 🍹 All Inclusive + 🚐 Traslados</p>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-2xl bg-[#092230] border border-cyan-800/60 flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold text-slate-300">Adultos:</span>
+              <button id="btnAdultSub" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-black">-</button>
+              <strong id="lblAdultsCount" class="font-mono text-amber-300 w-4 text-center">2</strong>
+              <button id="btnAdultAdd" class="w-7 h-7 rounded-lg tropical-gradient text-white font-black">+</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold text-slate-300">Menores:</span>
+              <button id="btnChildSub" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-black">-</button>
+              <strong id="lblChildsCount" class="font-mono text-cyan-300 w-4 text-center">0</strong>
+              <button id="btnChildAdd" class="w-7 h-7 rounded-lg tropical-gradient text-white font-black">+</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 ml-auto">
+            <div class="text-right">
+              <span class="text-[9px] uppercase text-slate-400 block leading-none">Total Estimado</span>
+              <strong id="tourCalculatedTotal" class="text-base sm:text-lg font-black text-amber-300 font-mono">USD 2.580</strong>
+            </div>
+
+            <button id="btnBookPackageWhatsApp" class="touch-btn py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span>Reservar / Consultar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ACCESO AGENCIA CON GOOGLE -->
+  <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-xs rounded-3xl p-5 space-y-3 text-center" onclick="event.stopPropagation()">
+      <div class="w-12 h-12 rounded-2xl sunset-gradient text-white flex items-center justify-center text-xl mx-auto shadow">
+        <i class="fa-solid fa-plane-departure"></i>
+      </div>
+      <h2 class="font-black text-sm text-white uppercase">Acceso Agencia</h2>
+      <p class="text-[11px] text-slate-300">Iniciá sesión con tu cuenta de Google para administrar tus paquetes turísticos y vistas 360°.</p>
+
+      <button id="btnGoogleSignIn" type="button" class="touch-btn w-full py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-rose-500 text-sm"></i>
+        <span>Continuar con Google</span>
+      </button>
+
+      <p id="lblAgencyAuthError" class="text-[10px] font-bold text-rose-400 text-center min-h-[14px]"></p>
+      <button id="btnCancelAuth" type="button" class="touch-btn w-full rounded-xl bg-slate-900 text-slate-300 font-bold text-xs">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR DATOS DE LA AGENCIA -->
+  <div id="modalAgencyCfg" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-4 space-y-2.5 text-xs" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-cyan-900">
+        <h2 class="font-black text-xs text-white uppercase">Configurar Agencia</h2>
+        <button id="btnCloseAgencyCfg" class="touch-btn h-8 w-8 rounded-full bg-slate-900 text-slate-400">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div class="col-span-2">
+          <label class="block text-[10px] font-black uppercase text-cyan-300 mb-0.5">Nombre Agencia:</label>
+          <input id="inCfgAgencyName" type="text" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-3 py-1.5 text-white font-bold">
+        </div>
+        <div>
+          <label class="block text-[10px] font-black uppercase text-cyan-300 mb-0.5">Ícono:</label>
+          <input id="inCfgAgencyIcon" type="text" class="w-full text-center bg-[#041017] border border-cyan-900 rounded-xl px-2 py-1.5 text-white">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] font-black uppercase text-cyan-300 mb-0.5">Subtítulo / Lema:</label>
+        <input id="inCfgAgencySub" type="text" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-3 py-1.5 text-white">
+      </div>
+      <div>
+        <label class="block text-[10px] font-black uppercase text-emerald-400 mb-0.5">WhatsApp Cotizaciones:</label>
+        <input id="inCfgAgencyWa" type="text" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-3 py-1.5 text-emerald-300 font-mono font-bold">
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button id="btnResetDemo" type="button" class="touch-btn rounded-xl bg-slate-900 text-rose-400 font-bold text-xs">↺ Demo Base</button>
+        <button id="btnSaveAgencyCfg" type="button" class="touch-btn rounded-xl sunset-gradient text-white font-black text-xs">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PUBLICAR NUEVO PAQUETE TURÍSTICO 360° -->
+  <div id="modalNewPkg" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md rounded-3xl p-4 flex flex-col justify-between max-h-[92vh] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
+      <div class="space-y-2.5 text-xs">
+        <div class="flex items-center justify-between pb-2 border-b border-cyan-900">
+          <h2 class="font-black text-xs text-white uppercase tracking-wider">Nuevo Paquete Turístico 360°</h2>
+          <button id="btnCloseNewPkg" class="touch-btn h-8 w-8 rounded-full bg-slate-900 text-slate-400">✕</button>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-black uppercase text-cyan-300 mb-0.5">Destino / Nombre del Paquete:</label>
+          <input id="inPkgTitle" type="text" placeholder="Ej: Buzios & Río de Janeiro Soñado" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-3 py-2 text-white font-bold outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-black uppercase text-cyan-300 mb-0.5">Categoría:</label>
+            <select id="inPkgCategory" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-2.5 py-1.5 text-white font-bold outline-none">
+              <option value="caribe">🏝️ Caribe & Playas</option>
+              <option value="argentina">🏔️ Argentina & Patagonia</option>
+              <option value="brasil">🇧🇷 Brasil</option>
+              <option value="europa">🗼 Europa & Mundo</option>
+              <option value="cruceros">🚢 Cruceros</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black uppercase text-cyan-300 mb-0.5">Modalidad:</label>
+            <select id="inPkgBadge" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-2.5 py-1.5 text-amber-300 font-bold outline-none">
+              <option value="All Inclusive">🍹 All Inclusive</option>
+              <option value="Con Aéreo">✈️ Con Aéreo</option>
+              <option value="Escapada">🚗 Escapada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[9px] font-bold text-slate-300 mb-0.5">Moneda:</label>
+            <select id="inPkgCurrency" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-2 py-1.5 text-white font-mono">
+              <option value="USD">USD</option>
+              <option value="$">ARS ($)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold text-amber-300 mb-0.5">Precio x Adulto:</label>
+            <input id="inPkgPrice" type="number" value="1190" class="w-full bg-[#041017] border border-amber-500/60 rounded-xl px-2.5 py-1.5 text-amber-300 font-mono font-black">
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold text-slate-300 mb-0.5">Duración:</label>
+            <input id="inPkgDuration" type="text" value="8 Días / 7 Noches" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-2 py-1.5 text-white text-[11px]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-black uppercase text-cyan-300 mb-0.5">Servicios Incluidos:</label>
+          <input id="inPkgIncludes" type="text" value="✈️ Vuelos ida y vuelta + 🏨 Hotel + 🚐 Traslados + 🩺 Asistencia" class="w-full bg-[#041017] border border-cyan-900 rounded-xl px-3 py-1.5 text-white outline-none">
+        </div>
+
+        <div class="p-3 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <strong class="text-[10px] font-black uppercase text-cyan-300">Vistas 360° del Destino:</strong>
+            <label class="px-2.5 py-1 rounded-lg tropical-gradient text-white font-bold text-[10px] cursor-pointer">
+              <i class="fa-solid fa-camera mr-1"></i> Subir Postal 360°
+              <input type="file" id="inSpotPhotoUpload" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="inNewSpotName" type="text" placeholder="Lugar (ej: Playa, Resort)" class="w-1/3 bg-[#041017] border border-cyan-900 rounded-lg px-2 py-1.5 text-[11px] text-white">
+            <input id="inNewSpotImg" type="url" placeholder="URL foto panorámica o subí arriba" class="flex-1 bg-[#041017] border border-cyan-900 rounded-lg px-2 py-1.5 text-[11px] text-white">
+            <button type="button" id="btnAddSpotToDraft" class="px-2.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">+</button>
+          </div>
+          <div id="draftSpotsList" class="space-y-1 text-[11px]"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-4 pt-2 border-t border-cyan-900">
+        <button id="btnCancelNewPkg" class="touch-btn rounded-xl bg-slate-900 text-slate-300 font-bold text-xs">Cancelar</button>
+        <button id="btnSaveNewPkg" class="touch-btn rounded-xl sunset-gradient text-white font-black text-xs shadow">Publicar en Nube</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1WAG9Dt9-YQtXHf-R0ZmQDhn-3oXEAMQ",
+      authDomain: "wicz-catalogos.firebaseapp.com",
+      projectId: "wicz-catalogos",
+      storageBucket: "wicz-catalogos.firebasestorage.app",
+      messagingSenderId: "700096451196",
+      appId: "1:700096451196:web:df3a1702fc62a371442ff9",
+      measurementId: "G-PR53M4QSD6"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const TravelAgenciesCol = db.collection("cat_turismo");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const AGENCY_SLUG = (urlParams.get("local") || urlParams.get("agencia") || "horizonte-viajes")
+      .trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "horizonte-viajes";
+
+    const $ = id => document.getElementById(id);
+
+    const TRAVEL_CATEGORIES = [
+      { id: "all", name: "Todos", icon: "🌎" },
+      { id: "caribe", name: "Caribe", icon: "🏝️" },
+      { id: "argentina", name: "Argentina", icon: "🏔️" },
+      { id: "brasil", name: "Brasil", icon: "🇧🇷" },
+      { id: "europa", name: "Europa", icon: "🗼" },
+      { id: "cruceros", name: "Cruceros", icon: "🚢" }
+    ];
+
+    const DEFAULT_PACKAGES = [
+      {
+        id: "pkg-1",
+        title: "Punta Cana Caribe Total • Resort 5★ Frente al Mar",
+        category: "caribe",
+        badge: "All Inclusive",
+        currency: "USD",
+        pricePerAdult: 1290,
+        duration: "8 Días / 7 Noches • Salida desde Ezeiza",
+        includes: "✈️ Aéreo + 🏨 Resort 5★ All Inclusive + 🚐 Traslados + 🩺 Asistencia al viajero",
+        scenes: [
+          {
+            id: "pc-playa",
+            name: "1. Playa Bávaro Turquesa",
+            image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.18, pitch: 0.02, label: "Entrar al Resort & Piscinas", targetSceneId: "pc-resort" },
+              { yaw: 0.72, pitch: 0.04, label: "Excursión Isla Saona", targetSceneId: "pc-isla" }
+            ]
+          },
+          {
+            id: "pc-resort",
+            name: "2. Resort & Piscinas All Inclusive",
+            image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.50, pitch: 0.02, label: "Volver a Playa Bávaro", targetSceneId: "pc-playa" }
+            ]
+          },
+          {
+            id: "pc-isla",
+            name: "3. Excursión Catamarán Isla Saona",
+            image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.30, pitch: 0.02, label: "Volver a Playa Bávaro", targetSceneId: "pc-playa" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "pkg-2",
+        title: "Bariloche & Circuito Chico • Nieve y Lagos del Sur",
+        category: "argentina",
+        badge: "Con Aéreo",
+        currency: "$",
+        pricePerAdult: 645000,
+        duration: "6 Días / 5 Noches • Vuelo Directo",
+        includes: "✈️ Aéreos + 🏨 Hotel Céntrico con Desayuno + 🚌 Excursión Circuito Chico + Cerro Catedral",
+        scenes: [
+          {
+            id: "bar-lago",
+            name: "1. Mirador Lago Nahuel Huapi",
+            image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.25, pitch: 0.02, label: "Subir al Cerro Catedral", targetSceneId: "bar-cerro" }
+            ]
+          },
+          {
+            id: "bar-cerro",
+            name: "2. Pistas de Nieve Cerro Catedral",
+            image: "https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.65, pitch: 0.02, label: "Bajar al Lago Nahuel Huapi", targetSceneId: "bar-lago" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "pkg-3",
+        title: "Buzios & Arraial do Cabo • Paraíso Brasilero",
+        category: "brasil",
+        badge: "Con Aéreo",
+        currency: "USD",
+        pricePerAdult: 890,
+        duration: "8 Días / 7 Noches • Posada Boutique",
+        includes: "✈️ Vuelos + 🏨 Posada con Desayuno Tropical + ⛵ Paseo en Barco por Arraial",
+        scenes: [
+          {
+            id: "br-playa",
+            name: "1. Praia João Fernandes",
+            image: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.30, pitch: 0.02, label: "Ver Posada & Mirador", targetSceneId: "br-posada" }
+            ]
+          },
+          {
+            id: "br-posada",
+            name: "2. Posada Frente al Mar",
+            image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.60, pitch: 0.02, label: "Bajar a la Playa", targetSceneId: "br-playa" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "pkg-4",
+        title: "Cataratas del Iguazú • Maravilla Natural",
+        category: "argentina",
+        badge: "Escapada",
+        currency: "$",
+        pricePerAdult: 420000,
+        duration: "4 Días / 3 Noches • Lado Argentino y Brasilero",
+        includes: "✈️ Vuelos + 🏨 Lodge en la Selva + 🚐 Traslados a Parques Nacionales",
+        scenes: [
+          {
+            id: "ig-salto",
+            name: "1. Garganta del Diablo",
+            image: "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1800&q=85",
+            hotspots: []
+          }
+        ]
+      },
+      {
+        id: "pkg-5",
+        title: "Crucero Atlántico • Buenos Aires, Punta del Este y Río",
+        category: "cruceros",
+        badge: "All Inclusive",
+        currency: "USD",
+        pricePerAdult: 1050,
+        duration: "9 Días / 8 Noches • Pensión Completa + Shows",
+        includes: "🚢 Cabina con Balcón + 🍽️ Gastronomía 24hs + 🎭 Espectáculos y Piscinas a bordo",
+        scenes: [
+          {
+            id: "cr-cubierta",
+            name: "1. Cubierta Principal & Piscinas",
+            image: "https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1800&q=85",
+            hotspots: []
+          }
+        ]
+      }
+    ];
+
+    let state = {
+      agencySlug: AGENCY_SLUG,
+      currentUser: null,
+      isAdmin: false,
+      agencyConfig: {
+        agencyName: "HORIZONTE VIAJES",
+        agencyIcon: "✈️",
+        agencySub: "🌴 Paquetes, Vuelos, Resorts & Escapadas • Viajá sin preocuparte",
+        whatsapp: "5491168674058",
+        ownerEmail: ""
+      },
+      packages: [...DEFAULT_PACKAGES],
+      selectedCategory: 'all',
+      selectedBadge: 'all',
+      search: ''
+    };
+
+    let draftSpots = [];
+
+    function canCurrentUserEditAgency() {
+      if (!state.currentUser) return false;
+      const uEm = (state.currentUser.email || "").toLowerCase();
+      const oEm = (state.agencyConfig.ownerEmail || "").toLowerCase();
+      if (!oEm) return true;
+      return uEm === oEm;
+    }
+
+    async function loadAgencyFromFirestore() {
+      try {
+        const snap = await TravelAgenciesCol.doc(state.agencySlug).get();
+        if (snap.exists) {
+          const data = snap.data();
+          if (data.agencyConfig) state.agencyConfig = { ...state.agencyConfig, ...data.agencyConfig };
+          if (Array.isArray(data.packages)) state.packages = data.packages;
+        } else if (state.agencySlug !== "horizonte-viajes") {
+          state.agencyConfig.agencyName = state.agencySlug.replace(/[-_]/g, " ").toUpperCase();
+          state.packages = [];
+        }
+      } catch (e) {}
+      applyAgencyHeaderUI();
+      renderCategories();
+      renderPackages();
+    }
+
+    async function saveAgencyToFirestore() {
+      if (!state.currentUser || !canCurrentUserEditAgency()) {
+        showToast("Iniciá sesión con Google para guardar en la nube");
+        return false;
+      }
+      if (!state.agencyConfig.ownerEmail) {
+        state.agencyConfig.ownerEmail = (state.currentUser.email || "").toLowerCase();
+      }
+      const payload = {
+        slug: state.agencySlug,
+        agencyConfig: state.agencyConfig,
+        packages: state.packages,
+        updatedBy: (state.currentUser.email || "").toLowerCase(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (JSON.stringify(payload).length > 950000) {
+        showToast("Demasiadas fotos pesadas juntas (>1MB). Usá enlaces URL o comprimí.");
+        return false;
+      }
+      try {
+        await TravelAgenciesCol.doc(state.agencySlug).set(payload, { merge: true });
+        return true;
+      } catch (e) {
+        showToast("Error guardando en Firebase: " + e.message);
+        return false;
+      }
+    }
+
+    function applyAgencyHeaderUI() {
+      document.title = `${state.agencyConfig.agencyName} ${state.agencyConfig.agencyIcon} • Paquetes Turísticos & Tour 360°`;
+      $('lblAgencyName').textContent = state.agencyConfig.agencyName;
+      $('lblAgencyIcon').textContent = state.agencyConfig.agencyIcon || "✈️";
+      $('lblAgencySub').textContent = state.agencyConfig.agencySub;
+    }
+
+    function formatPkgPrice(currency, amount) {
+      const num = Math.round(amount || 0).toLocaleString('es-AR');
+      return currency === 'USD' ? `USD ${num}` : `$ ${num}`;
+    }
+
+    function showToast(msg) {
+      const box = $('toastBox');
+      box.innerHTML = `<div class="bg-[#092230] text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-cyan-400/50 whitespace-nowrap">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ''; }, 2600);
+    }
+
+    function renderCategories() {
+      $('categoryTabs').innerHTML = TRAVEL_CATEGORIES.map(c => {
+        const active = state.selectedCategory === c.id;
+        return `
+          <button data-cat="${c.id}" class="btnCat touch-btn h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap transition flex-shrink-0 ${
+            active ? 'sunset-gradient text-white shadow' : 'bg-[#092230] text-cyan-100 border border-cyan-900 hover:bg-cyan-950'
+          }">
+            <span>${c.icon}</span><span class="ml-1">${c.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btnCat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderPackages();
+        });
+      });
+    }
+
+    function renderPackages() {
+      const container = $('packagesContainer');
+      const q = state.search.toLowerCase().trim();
+
+      const filtered = state.packages.filter(p => {
+        if (state.selectedCategory !== 'all' && p.category !== state.selectedCategory) return false;
+        if (state.selectedBadge !== 'all' && p.badge !== state.selectedBadge) return false;
+        if (q) {
+          const match = p.title.toLowerCase().includes(q) || (p.includes || '').toLowerCase().includes(q) || (p.duration || '').toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 glass-card rounded-3xl text-xs text-cyan-200">No encontramos paquetes con ese filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(pkg => {
+        const coverImg = (pkg.scenes && pkg.scenes[0]) ? pkg.scenes[0].image : '';
+        const spotsLen = (pkg.scenes || []).length;
+
+        return `
+          <article class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between shadow-lg hover:border-amber-400/50 transition">
+            <div class="relative w-full aspect-[16/10] bg-slate-950 cursor-pointer btnOpenDestination" data-id="${pkg.id}">
+              <img src="${coverImg}" class="w-full h-full object-cover" alt="${pkg.title}" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#061822] via-transparent to-black/30"></div>
+
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shadow sunset-gradient text-white">
+                ${pkg.badge}
+              </span>
+
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-amber-300 border border-amber-400/40 text-[9px] font-mono font-bold">
+                360° • ${spotsLen} vistas
+              </span>
+
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
+                <div>
+                  <span class="text-[8px] uppercase font-bold text-cyan-200 block leading-none">Por persona desde</span>
+                  <strong class="text-base font-black text-amber-300 font-mono drop-shadow">${formatPkgPrice(pkg.currency, pkg.pricePerAdult)}</strong>
+                </div>
+                <span class="px-3 py-1 rounded-full tropical-gradient text-white font-extrabold text-[10px] shadow flex items-center gap-1">
+                  <i class="fa-solid fa-earth-americas"></i> Explorar
+                </span>
+              </div>
+            </div>
+
+            <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+              <div class="cursor-pointer btnOpenDestination" data-id="${pkg.id}">
+                <span class="text-[10px] text-cyan-300 font-bold block truncate">${pkg.duration}</span>
+                <h3 class="font-bold text-xs sm:text-sm text-white leading-snug mt-0.5 line-clamp-2">${pkg.title}</h3>
+                <p class="text-[10px] text-slate-300 mt-1 line-clamp-1">${pkg.includes}</p>
+              </div>
+
+              <div class="pt-2 border-t border-cyan-900/60 flex items-center justify-between text-[10px]">
+                <span class="text-emerald-400 font-bold">✓ Cupos disponibles</span>
+                ${state.isAdmin ? `<button data-id="${pkg.id}" class="btnDeletePkg text-rose-400 hover:text-rose-300 font-bold">🗑️ Eliminar</button>` : `<span class="text-amber-300 font-bold">Ver en 360° →</span>`}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btnOpenDestination').forEach(el => {
+        el.addEventListener('click', () => openTourViewer(el.dataset.id));
+      });
+
+      document.querySelectorAll('.btnDeletePkg').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          state.packages = state.packages.filter(p => p.id !== btn.dataset.id);
+          if (await saveAgencyToFirestore()) {
+            renderPackages();
+            showToast("☁️ Paquete eliminado de la nube");
+          }
+        });
+      });
+    }
+
+    const panoViewport = $('panoViewport');
+    const panoCanvas = $('panoCanvas');
+    const panoCtx = panoCanvas.getContext('2d');
+    const hotspotsLayer = $('hotspotsLayer');
+
+    let tourState = {
+      activePkg: null,
+      activeScene: null,
+      imgObj: null,
+      yaw: 0.2,
+      pitch: 0,
+      zoom: 1.15,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      autoRotate: true,
+      animFrameId: null,
+      adults: 2,
+      childs: 0
+    };
+
+    function updatePassengerCalculator() {
+      if (!tourState.activePkg) return;
+      $('lblAdultsCount').textContent = tourState.adults;
+      $('lblChildsCount').textContent = tourState.childs;
+      const unitPrice = tourState.activePkg.pricePerAdult || 0;
+      const total = (tourState.adults * unitPrice) + (tourState.childs * unitPrice * 0.75);
+      $('tourCalculatedTotal').textContent = formatPkgPrice(tourState.activePkg.currency, total);
+    }
+
+    $('btnAdultAdd').addEventListener('click', () => { tourState.adults = Math.min(10, tourState.adults + 1); updatePassengerCalculator(); });
+    $('btnAdultSub').addEventListener('click', () => { tourState.adults = Math.max(1, tourState.adults - 1); updatePassengerCalculator(); });
+    $('btnChildAdd').addEventListener('click', () => { tourState.childs = Math.min(8, tourState.childs + 1); updatePassengerCalculator(); });
+    $('btnChildSub').addEventListener('click', () => { tourState.childs = Math.max(0, tourState.childs - 1); updatePassengerCalculator(); });
+
+    function openTourViewer(pkgId) {
+      const pkg = state.packages.find(p => p.id === pkgId);
+      if (!pkg || !pkg.scenes || pkg.scenes.length === 0) return;
+
+      tourState.activePkg = pkg;
+      tourState.adults = 2;
+      tourState.childs = 0;
+
+      $('tourBadgeTag').textContent = pkg.badge;
+      $('tourPkgTitle').textContent = pkg.title;
+      $('tourDuration').textContent = `🗓️ ${pkg.duration}`;
+      $('tourIncludes').textContent = pkg.includes;
+      $('lblSpotsCount').textContent = `${pkg.scenes.length} vistas 360°`;
+
+      updatePassengerCalculator();
+
+      $('modalTourViewer').classList.remove('hidden');
+      $('modalTourViewer').classList.add('flex');
+
+      loadTourScene(pkg.scenes[0].id);
+      startTourRenderLoop();
+    }
+
+    function loadTourScene(sceneId) {
+      if (!tourState.activePkg) return;
+      const scene = tourState.activePkg.scenes.find(s => s.id === sceneId) || tourState.activePkg.scenes[0];
+      tourState.activeScene = scene;
+      tourState.yaw = 0.2;
+      tourState.pitch = 0;
+
+      $('tourCurrentSpotLabel').textContent = `🌴 Postal actual: ${scene.name}`;
+
+      $('spotsSelectorStrip').innerHTML = tourState.activePkg.scenes.map(s => {
+        const isCurrent = s.id === scene.id;
+        return `
+          <button data-sid="${s.id}" class="btnSwitchSpot touch-btn h-8 px-3 rounded-xl text-[11px] font-bold whitespace-nowrap flex-shrink-0 transition ${
+            isCurrent ? 'sunset-gradient text-white shadow' : 'bg-cyan-950 text-cyan-200 hover:bg-cyan-900'
+          }">
+            ${s.name}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btnSwitchSpot').forEach(btn => {
+        btn.addEventListener('click', () => loadTourScene(btn.dataset.sid));
+      });
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        tourState.imgObj = img;
+        buildSceneHotspots();
+      };
+      img.src = scene.image;
+    }
+
+    function buildSceneHotspots() {
+      hotspotsLayer.innerHTML = '';
+      const spots = (tourState.activeScene && tourState.activeScene.hotspots) || [];
+      spots.forEach(spot => {
+        const btn = document.createElement('button');
+        btn.className = "hotspot-pin pointer-events-auto px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-amber-500 hover:text-slate-950 text-white border-2 border-amber-400 text-[10px] font-extrabold shadow-xl flex items-center gap-1.5 transition";
+        btn.innerHTML = `<i class="fa-solid fa-location-dot text-amber-400"></i><span>${spot.label}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          loadTourScene(spot.targetSceneId);
+        });
+        spot._el = btn;
+        hotspotsLayer.appendChild(btn);
+      });
+    }
+
+    function renderPanoramaFrame() {
+      const vw = panoViewport.clientWidth;
+      const vh = panoViewport.clientHeight;
+      if (vw === 0 || vh === 0) return;
+
+      if (panoCanvas.width !== vw || panoCanvas.height !== vh) {
+        panoCanvas.width = vw;
+        panoCanvas.height = vh;
+      }
+
+      if (tourState.autoRotate && !tourState.isDragging) {
+        tourState.yaw = (tourState.yaw + 0.00045) % 1;
+      }
+
+      const img = tourState.imgObj;
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        panoCtx.fillStyle = '#061822';
+        panoCtx.fillRect(0, 0, vw, vh);
+        return;
+      }
+
+      const scaledH = vh * tourState.zoom;
+      const aspect = img.naturalWidth / img.naturalHeight;
+      const scaledW = Math.max(vw * 1.8, scaledH * aspect);
+
+      const maxOffsetY = Math.max(0, (scaledH - vh) / 2);
+      const offsetY = -((scaledH - vh) / 2) + (tourState.pitch * maxOffsetY * 2);
+
+      let offsetX = -(tourState.yaw * scaledW) % scaledW;
+      if (offsetX > 0) offsetX -= scaledW;
+
+      panoCtx.clearRect(0, 0, vw, vh);
+      for (let x = offsetX; x < vw; x += scaledW) {
+        panoCtx.drawImage(img, x, offsetY, scaledW, scaledH);
+      }
+
+      const spots = (tourState.activeScene && tourState.activeScene.hotspots) || [];
+      spots.forEach(spot => {
+        if (!spot._el) return;
+        let relYaw = (spot.yaw - tourState.yaw) % 1;
+        if (relYaw < -0.5) relYaw += 1;
+        if (relYaw > 0.5) relYaw -= 1;
+
+        const screenX = (vw / 2) + (relYaw * scaledW);
+        const screenY = (vh * 0.55) + (spot.pitch * vh) + (tourState.pitch * maxOffsetY);
+
+        if (screenX > -60 && screenX < vw + 60) {
+          spot._el.style.display = 'flex';
+          spot._el.style.left = `${screenX}px`;
+          spot._el.style.top = `${screenY}px`;
+        } else {
+          spot._el.style.display = 'none';
+        }
+      });
+    }
+
+    function startTourRenderLoop() {
+      cancelAnimationFrame(tourState.animFrameId);
+      const loop = () => {
+        renderPanoramaFrame();
+        tourState.animFrameId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function onPanoDown(cx, cy) { tourState.isDragging = true; tourState.lastX = cx; tourState.lastY = cy; }
+    function onPanoMove(cx, cy) {
+      if (!tourState.isDragging) return;
+      const dx = cx - tourState.lastX;
+      const dy = cy - tourState.lastY;
+      tourState.lastX = cx;
+      tourState.lastY = cy;
+      tourState.yaw = (tourState.yaw - dx * 0.00085 + 1) % 1;
+      tourState.pitch = Math.max(-0.45, Math.min(0.45, tourState.pitch + dy * 0.0012));
+    }
+
+    panoViewport.addEventListener('mousedown', e => onPanoDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => onPanoMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => { tourState.isDragging = false; });
+
+    panoViewport.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) onPanoDown(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    panoViewport.addEventListener('touchmove', e => {
+      if (e.touches.length === 1) onPanoMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', () => { tourState.isDragging = false; });
+
+    $('btnToggleAutoRotate').addEventListener('click', () => {
+      tourState.autoRotate = !tourState.autoRotate;
+      $('btnToggleAutoRotate').classList.toggle('bg-amber-500', tourState.autoRotate);
+      $('btnToggleAutoRotate').classList.toggle('text-slate-950', tourState.autoRotate);
+    });
+
+    $('btnZoomIn').addEventListener('click', () => { tourState.zoom = Math.min(1.9, tourState.zoom + 0.15); });
+    $('btnZoomOut').addEventListener('click', () => { tourState.zoom = Math.max(1.0, tourState.zoom - 0.15); });
+
+    $('btnTourFullscreen').addEventListener('click', () => {
+      const card = $('tourModalCard');
+      card.classList.toggle('sm:h-[93vh]');
+      card.classList.toggle('sm:max-w-2xl');
+      card.classList.toggle('md:max-w-5xl');
+      card.classList.toggle('sm:rounded-3xl');
+    });
+
+    $('btnCloseTour').addEventListener('click', () => {
+      cancelAnimationFrame(tourState.animFrameId);
+      $('modalTourViewer').classList.add('hidden');
+    });
+
+    $('btnBookPackageWhatsApp').addEventListener('click', () => {
+      if (!tourState.activePkg) return;
+      const p = tourState.activePkg;
+      const totalStr = $('tourCalculatedTotal').textContent;
+      const waNum = (state.agencyConfig.whatsapp || "5491168674058").replace(/[^0-9]/g, "");
+      const msg = `✈️ *CONSULTA DE VIAJE • ${state.agencyConfig.agencyName.toUpperCase()}*\n\n🌴 *Paquete:* ${p.title}\n🗓️ ${p.duration}\n👥 *Pasajeros:* ${tourState.adults} Adultos, ${tourState.childs} Menores\n💰 *Total Estimado:* ${totalStr}\n\n¡Hola! Me gustaría consultar fechas disponibles y financiación para este viaje. 🙌`;
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    /* ==================== AUTENTICACIÓN CON GOOGLE ==================== */
+    function updateAgencyAdminUI() {
+      const btnCfg = $('btnOpenAgencyCfg');
+      const isEd = state.isAdmin && state.currentUser;
+
+      if (isEd) {
+        $('lblToggleAdmin').textContent = 'Salir';
+        $('iconToggleAdmin').className = 'fa-solid fa-right-from-bracket mr-1.5 text-xs text-rose-400';
+        $('badgeMode').textContent = 'MODO AGENCIA';
+        $('clientDock').classList.add('hidden');
+        $('adminDock').classList.remove('hidden');
+        $('adminDock').classList.add('flex');
+        btnCfg.classList.remove('hidden');
+      } else {
+        $('lblToggleAdmin').textContent = 'Entrar con Google';
+        $('iconToggleAdmin').className = 'fa-brands fa-google mr-1.5 text-xs text-amber-400';
+        $('badgeMode').textContent = 'EXPLORAR 360°';
+        $('adminDock').classList.add('hidden');
+        $('clientDock').classList.remove('hidden');
+        btnCfg.classList.add('hidden');
+      }
+      renderPackages();
+    }
+
+    auth.onAuthStateChanged(user => {
+      state.currentUser = user || null;
+      state.isAdmin = Boolean(user && canCurrentUserEditAgency());
+      updateAgencyAdminUI();
+    });
+
+    $('btnToggleAdmin').addEventListener('click', async () => {
+      if (state.currentUser) {
+        await auth.signOut();
+        state.currentUser = null;
+        state.isAdmin = false;
+        updateAgencyAdminUI();
+        showToast("Sesión cerrada");
+      } else {
+        $('lblAgencyAuthError').textContent = '';
+        $('modalAuth').classList.remove('hidden');
+        $('modalAuth').classList.add('flex');
+      }
+    });
+
+    $('btnCancelAuth').addEventListener('click', () => $('modalAuth').classList.add('hidden'));
+
+    $('btnGoogleSignIn').addEventListener('click', async () => {
+      try {
+        const cred = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        state.currentUser = cred.user;
+        if (!canCurrentUserEditAgency()) {
+          await auth.signOut();
+          state.currentUser = null;
+          $('lblAgencyAuthError').textContent = 'Esta agencia ya pertenece a otra cuenta.';
+          return;
+        }
+        $('modalAuth').classList.add('hidden');
+        state.isAdmin = true;
+        updateAgencyAdminUI();
+        showToast("☁️ Panel de agencia conectado");
+      } catch (e) {
+        $('lblAgencyAuthError').textContent = 'No se pudo iniciar sesión con Google.';
+      }
+    });
+
+    $('btnCopyAgencyLink')?.addEventListener('click', () => {
+      const link = `${window.location.origin}${window.location.pathname}?local=${encodeURIComponent(state.agencySlug)}`;
+      navigator.clipboard?.writeText(link);
+      showToast("🔗 Enlace de la agencia copiado");
+    });
+
+    $('btnOpenAgencyCfg').addEventListener('click', () => {
+      $('inCfgAgencyName').value = state.agencyConfig.agencyName;
+      $('inCfgAgencyIcon').value = state.agencyConfig.agencyIcon || "✈️";
+      $('inCfgAgencySub').value = state.agencyConfig.agencySub;
+      $('inCfgAgencyWa').value = state.agencyConfig.whatsapp;
+      $('modalAgencyCfg').classList.remove('hidden');
+      $('modalAgencyCfg').classList.add('flex');
+    });
+    $('btnCloseAgencyCfg').addEventListener('click', () => $('modalAgencyCfg').classList.add('hidden'));
+    $('btnSaveAgencyCfg').addEventListener('click', async () => {
+      state.agencyConfig.agencyName = $('inCfgAgencyName').value.trim() || "HORIZONTE VIAJES";
+      state.agencyConfig.agencyIcon = $('inCfgAgencyIcon').value.trim() || "✈️";
+      state.agencyConfig.agencySub = $('inCfgAgencySub').value.trim();
+      state.agencyConfig.whatsapp = $('inCfgAgencyWa').value.trim() || "5491168674058";
+      if (await saveAgencyToFirestore()) {
+        applyAgencyHeaderUI();
+        $('modalAgencyCfg').classList.add('hidden');
+        showToast("☁️ Datos de agencia guardados");
+      }
+    });
+
+    function renderDraftSpots() {
+      $('draftSpotsList').innerHTML = draftSpots.map((s, idx) => `
+        <div class="flex items-center justify-between bg-[#041017] px-2.5 py-1 rounded-lg border border-cyan-900">
+          <span class="text-cyan-300 font-bold truncate">${idx + 1}. ${s.name}</span>
+          <button type="button" data-idx="${idx}" class="btnDelSpot text-rose-400 font-bold">✕</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.btnDelSpot').forEach(b => {
+        b.addEventListener('click', () => {
+          draftSpots.splice(parseInt(b.dataset.idx), 1);
+          renderDraftSpots();
+        });
+      });
+    }
+
+    $('btnNewPackage').addEventListener('click', () => {
+      draftSpots = [];
+      renderDraftSpots();
+      $('modalNewPkg').classList.remove('hidden');
+      $('modalNewPkg').classList.add('flex');
+    });
+
+    $('btnCloseNewPkg').addEventListener('click', () => $('modalNewPkg').classList.add('hidden'));
+    $('btnCancelNewPkg').addEventListener('click', () => $('modalNewPkg').classList.add('hidden'));
+
+    $('inSpotPhotoUpload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          $('inNewSpotImg').value = canvas.toDataURL('image/jpeg', 0.72);
+          showToast("Postal lista, tocá '+' para agregar");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('btnAddSpotToDraft').addEventListener('click', () => {
+      const name = $('inNewSpotName').value.trim() || `Postal ${draftSpots.length + 1}`;
+      const image = $('inNewSpotImg').value.trim();
+      if (!image) {
+        showToast("Subí una foto o pegá un enlace de imagen");
+        return;
+      }
+      draftSpots.push({
+        id: `sp-${Date.now()}-${draftSpots.length}`,
+        name,
+        image,
+        hotspots: []
+      });
+      $('inNewSpotName').value = '';
+      $('inNewSpotImg').value = '';
+      renderDraftSpots();
+    });
+
+    $('btnSaveNewPkg').addEventListener('click', async () => {
+      const title = $('inPkgTitle').value.trim();
+      if (!title) {
+        showToast("Ingresá el nombre del destino o paquete");
+        return;
+      }
+      if (draftSpots.length === 0) {
+        draftSpots.push({
+          id: 'sp-def',
+          name: '1. Vista Panorámica del Destino',
+          image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85',
+          hotspots: []
+        });
+      }
+      draftSpots.forEach((sc, idx) => {
+        const nextSc = draftSpots[(idx + 1) % draftSpots.length];
+        if (draftSpots.length > 1) {
+          sc.hotspots = [{ yaw: 0.25, pitch: 0.02, label: `Ver ${nextSc.name}`, targetSceneId: nextSc.id }];
+        }
+      });
+
+      state.packages.unshift({
+        id: `pkg-${Date.now()}`,
+        title,
+        category: $('inPkgCategory').value,
+        badge: $('inPkgBadge').value,
+        currency: $('inPkgCurrency').value,
+        pricePerAdult: parseFloat($('inPkgPrice').value) || 990,
+        duration: $('inPkgDuration').value.trim() || '8 Días / 7 Noches',
+        includes: $('inPkgIncludes').value.trim(),
+        scenes: draftSpots
+      });
+
+      if (await saveAgencyToFirestore()) {
+        $('modalNewPkg').classList.add('hidden');
+        renderPackages();
+        showToast("☁️ ¡Paquete turístico guardado en Firebase!");
+      }
+    });
+
+    $('btnResetDemo').addEventListener('click', async () => {
+      state.packages = JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
+      if (await saveAgencyToFirestore()) {
+        $('modalAgencyCfg').classList.add('hidden');
+        renderPackages();
+        showToast("☁️ Paquetes de muestra restaurados");
+      }
+    });
+
+    $('btnGeneralWhatsApp').addEventListener('click', () => {
+      const waNum = (state.agencyConfig.whatsapp || "5491168674058").replace(/[^0-9]/g, "");
+      const msg = `✈️ ¡Hola ${state.agencyConfig.agencyName}! Quisiera pedir cotización para un paquete turístico.`;
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    $('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderPackages();
+    });
+
+    $('selSeasonFilter').addEventListener('change', e => {
+      state.selectedBadge = e.target.value;
+      renderPackages();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAgencyFromFirestore();
+    });
+  </script>
+</body>
+</html>

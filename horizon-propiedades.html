@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Horizon Propiedades 🏠 • Catálogo Inmobiliario & Recorrido Virtual 360°</title>
+
+  <!-- Firebase SDKs (Compat 10.12.2) conectados a wicz-catalogos -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: auto !important;
+      -webkit-user-select: auto !important;
+    }
+
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: max(0.35rem, var(--sat));
+      padding-bottom: max(5.2rem, var(--sab));
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.10) 0%, transparent 50%);
+    }
+
+    .touch-btn {
+      min-height: 40px;
+      min-width: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .touch-btn:active { transform: scale(0.95); }
+
+    .estate-gradient {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.20);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #panoViewport {
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      background: #020617;
+    }
+    #panoViewport:active {
+      cursor: grabbing;
+    }
+    #panoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      animation: pulseRing 2.2s infinite;
+      z-index: 15;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col justify-between max-w-2xl md:max-w-5xl mx-auto min-h-[100dvh] px-2 relative">
+
+  <!-- CABECERA INMOBILIARIA -->
+  <header class="glass-card rounded-2xl p-2.5 flex items-center justify-between flex-shrink-0 z-30 mb-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="lblAgencyIcon" class="w-10 h-10 rounded-2xl estate-gradient flex items-center justify-center text-white font-black text-lg shadow-md flex-shrink-0">
+        🏠
+      </div>
+      <div class="truncate">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h1 id="lblAgencyName" class="font-black text-xs sm:text-sm tracking-tight text-white truncate">HORIZON PROPIEDADES</h1>
+          <span id="badgeMode" class="text-[9px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 font-mono font-bold uppercase">
+            TOUR 360°
+          </span>
+        </div>
+        <p class="text-[10px] text-slate-400 font-medium truncate mt-0.5">
+          Recorré cada propiedad por dentro desde tu celular
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <a href="index.html" class="touch-btn h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs" title="Volver a la Vitrina">
+        <i class="fa-solid fa-house"></i>
+      </a>
+
+      <button id="btnToggleAdmin" class="touch-btn h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs">
+        <i id="iconToggleAdmin" class="fa-brands fa-google mr-1.5 text-xs"></i>
+        <span id="lblToggleAdmin">Entrar con Google</span>
+      </button>
+
+      <button id="btnOpenSettings" class="hidden touch-btn h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs" title="Configurar Inmobiliaria">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- BUSCADOR Y FILTROS -->
+  <section class="glass-card rounded-2xl p-2.5 mb-2 flex-shrink-0 space-y-2">
+    <div class="flex items-center gap-1.5">
+      <div class="relative flex-1 flex items-center">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 text-xs"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Buscar por zona, barrio, casa, depto o quinta..."
+          class="w-full bg-slate-950 border border-slate-800 focus:border-sky-400 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 outline-none"
+        />
+      </div>
+
+      <select id="selOperationFilter" class="h-9 px-2.5 rounded-full bg-slate-950 border border-slate-800 text-amber-300 font-bold text-xs outline-none">
+        <option value="all">Venta y Alquiler</option>
+        <option value="Venta">En Venta</option>
+        <option value="Alquiler">En Alquiler</option>
+      </select>
+    </div>
+
+    <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+  </section>
+
+  <!-- LISTADO DE PROPIEDADES -->
+  <main class="flex-1 mb-3 overflow-y-auto no-scrollbar">
+    <div id="propertiesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </main>
+
+  <!-- BARRA INFERIOR -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-3 py-2 flex items-center justify-between max-w-2xl md:max-w-5xl mx-auto shadow-2xl">
+    <div id="clientDock" class="flex items-center justify-between w-full gap-2">
+      <div class="min-w-0">
+        <span class="text-[11px] font-black text-white block truncate">¿Querés tasar o publicar tu propiedad en 360°?</span>
+        <span class="text-[10px] text-slate-400 block truncate">Visitas guiadas virtuales y presenciales</span>
+      </div>
+      <button id="btnGeneralWhatsApp" class="touch-btn px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-lg flex items-center gap-1.5 flex-shrink-0">
+        <i class="fa-brands fa-whatsapp text-base"></i>
+        <span>Asesoría</span>
+      </button>
+    </div>
+
+    <div id="adminDock" class="hidden items-center justify-between w-full gap-2">
+      <button id="btnNewProperty" class="touch-btn flex-1 rounded-xl estate-gradient text-white font-black text-xs shadow">
+        <i class="fa-solid fa-plus mr-1.5"></i> Cargar Nueva Propiedad 360°
+      </button>
+      <button id="btnCopyAgencyLink" class="touch-btn px-3 rounded-xl bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 font-bold text-xs" title="Copiar enlace para clientes">
+        <i class="fa-solid fa-link"></i>
+      </button>
+      <button id="btnResetDemo" class="touch-btn px-3 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 font-bold text-xs">
+        ↺ Demo
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL: RECORRIDO VIRTUAL 360° -->
+  <div id="modalTourViewer" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-0 sm:p-3">
+    <div id="tourModalCard" class="bg-slate-950 w-full max-w-2xl h-full sm:h-[92vh] sm:rounded-3xl overflow-hidden flex flex-col justify-between border border-slate-800 shadow-2xl">
+      <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="tourBadgeOp" class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950">VENTA</span>
+            <h2 id="tourPropTitle" class="text-xs sm:text-sm font-black text-white truncate">Casa Quinta con Piscina</h2>
+          </div>
+          <span id="tourCurrentRoomLabel" class="text-[10px] text-sky-400 font-mono font-bold block truncate">
+            📍 Ambiente actual: Living Comedor Principal
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnToggleAutoRotate" class="touch-btn h-8 px-2.5 rounded-xl bg-slate-800 text-sky-300 border border-slate-700 text-[10px] font-bold">
+            <i class="fa-solid fa-rotate mr-1"></i><span>Auto</span>
+          </button>
+          <button id="btnTourFullscreen" class="touch-btn h-8 w-8 rounded-xl bg-slate-800 text-white border border-slate-700 text-xs">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <button id="btnCloseTour" class="touch-btn h-8 w-8 rounded-xl bg-rose-600 text-white font-bold text-xs">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="panoViewport" class="relative flex-1 min-h-[260px] w-full">
+        <canvas id="panoCanvas"></canvas>
+        <div id="hotspotsLayer" class="absolute inset-0 pointer-events-none"></div>
+
+        <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[10px] text-slate-200 font-bold pointer-events-none flex items-center gap-1.5">
+          <i class="fa-solid fa-hand-pointer text-sky-400"></i>
+          <span>Deslizá para mirar 360° • Tocá los puntos para caminar</span>
+        </div>
+
+        <div class="absolute bottom-3 right-3 flex items-center gap-1.5 z-20">
+          <button id="btnZoomOut" class="w-8 h-8 rounded-full bg-black/70 text-white border border-white/20 text-xs font-bold">-</button>
+          <button id="btnZoomIn" class="w-8 h-8 rounded-full bg-black/70 text-white border border-white/20 text-xs font-bold">+</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border-t border-slate-800 px-3 py-2 shrink-0 space-y-2">
+        <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold uppercase">
+          <span>🚶 Recorrer Ambientes de la Propiedad:</span>
+          <span id="lblRoomCount" class="font-mono text-sky-400">4 ambientes</span>
+        </div>
+        <div id="roomsSelectorStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div class="bg-slate-950 border-t border-slate-800 p-3 shrink-0 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] text-slate-400 block" id="tourLocation">📍 Grand Bourg, Malvinas Argentinas</span>
+            <strong id="tourPrice" class="text-lg sm:text-xl font-black text-amber-400 font-mono">USD 145.000</strong>
+          </div>
+          <div id="tourSpecsBadges" class="flex items-center gap-1.5 text-[10px] font-mono font-bold text-slate-200"></div>
+        </div>
+        <p id="tourDescription" class="text-[11px] text-slate-300 line-clamp-2 leading-snug"></p>
+        <div class="flex items-center gap-2">
+          <button id="btnTourBookVisit" class="touch-btn flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>Agendar Visita / Consultar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ACCESO CON GOOGLE -->
+  <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-xs rounded-3xl p-5 space-y-3 text-center" onclick="event.stopPropagation()">
+      <div class="w-12 h-12 rounded-2xl estate-gradient text-white flex items-center justify-center text-xl mx-auto shadow">
+        <i class="fa-solid fa-building"></i>
+      </div>
+      <h2 class="font-black text-sm text-white uppercase">Panel Inmobiliaria</h2>
+      <p class="text-[11px] text-slate-400">Iniciá sesión con tu cuenta de Google para publicar propiedades y recorridos 360°.</p>
+      <button id="btnGoogleSignIn" type="button" class="touch-btn w-full py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-rose-500 text-sm"></i>
+        <span>Continuar con Google</span>
+      </button>
+      <p id="lblAuthError" class="text-[10px] font-bold text-rose-400 min-h-[14px]"></p>
+      <button id="btnCancelAuth" class="touch-btn w-full rounded-xl bg-slate-900 text-slate-300 font-bold text-xs">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN DE INMOBILIARIA -->
+  <div id="modalSettings" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+        <h2 class="font-black text-white uppercase">Configurar Inmobiliaria</h2>
+        <button id="btnCloseSettings" class="touch-btn h-8 w-8 rounded-full bg-slate-900 text-slate-400">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-black uppercase text-slate-400 mb-0.5">Nombre de la Inmobiliaria:</label>
+        <input id="inCfgAgencyName" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-bold outline-none">
+      </div>
+      <div>
+        <label class="block text-[10px] font-black uppercase text-emerald-400 mb-0.5">WhatsApp de Consultas:</label>
+        <input id="inCfgAgencyPhone" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-emerald-300 font-mono font-bold outline-none">
+      </div>
+      <button id="btnSaveSettings" class="touch-btn w-full py-2.5 rounded-xl estate-gradient text-white font-black text-xs shadow">
+        💾 Guardar Datos en Nube
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: CARGAR NUEVA PROPIEDAD -->
+  <div id="modalNewProp" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md rounded-3xl p-4 flex flex-col justify-between max-h-[92vh] overflow-y-auto no-scrollbar">
+      <div class="space-y-2.5 text-xs">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+          <h2 class="font-black text-xs text-white uppercase tracking-wider">Publicar Propiedad con Tour 360°</h2>
+          <button id="btnCloseNewProp" class="touch-btn h-8 w-8 rounded-full bg-slate-900 text-slate-400">✕</button>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-black uppercase text-slate-400 mb-0.5">Título de la Propiedad:</label>
+          <input id="inPropTitle" type="text" placeholder="Ej: Casa Moderna 4 Ambientes con Piscina" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-bold outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-400 mb-0.5">Operación:</label>
+            <select id="inPropOp" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-amber-300 font-bold outline-none">
+              <option value="Venta">En Venta</option>
+              <option value="Alquiler">En Alquiler</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-400 mb-0.5">Tipo de Inmueble:</label>
+            <select id="inPropType" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-white font-bold outline-none">
+              <option value="casas">🏡 Casa / Chalet</option>
+              <option value="deptos">🏢 Departamento</option>
+              <option value="quintas">🌳 Casa Quinta</option>
+              <option value="locales">🏪 Local / Oficina</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-400 mb-0.5">Ubicación / Barrio:</label>
+            <input id="inPropLoc" type="text" placeholder="Ej: Grand Bourg, Zona Norte" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-white outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-black uppercase text-amber-400 mb-0.5">Precio (USD o ARS):</label>
+            <input id="inPropPrice" type="text" placeholder="Ej: USD 125.000" class="w-full bg-slate-950 border border-amber-500/60 rounded-xl px-3 py-1.5 text-amber-300 font-mono font-black outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[9px] font-bold text-slate-400 mb-0.5">Sup. Total (m²):</label>
+            <input id="inPropM2" type="number" value="180" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold text-slate-400 mb-0.5">Ambientes:</label>
+            <input id="inPropRoomsCount" type="number" value="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold text-slate-400 mb-0.5">Cocheras:</label>
+            <input id="inPropGarage" type="number" value="2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-white font-mono">
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-sky-950/40 border border-sky-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <strong class="text-[10px] font-black uppercase text-sky-300">Ambientes del Recorrido 360°:</strong>
+            <label class="px-2.5 py-1 rounded-lg estate-gradient text-white font-bold text-[10px] cursor-pointer">
+              <i class="fa-solid fa-camera mr-1"></i> Subir Foto
+              <input type="file" id="inRoomPhotoUpload" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="inNewRoomName" type="text" placeholder="Nombre (ej: Cocina)" class="w-1/3 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-white">
+            <input id="inNewRoomImg" type="url" placeholder="URL o subí arriba" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-white">
+            <button type="button" id="btnAddRoomToDraft" class="px-2.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">+</button>
+          </div>
+          <div id="draftRoomsList" class="space-y-1 text-[11px]"></div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-black uppercase text-slate-400 mb-0.5">Descripción de la propiedad:</label>
+          <textarea id="inPropDesc" rows="2" placeholder="Detalles constructivos, orientación, servicios..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-white outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-4 pt-2 border-t border-slate-800">
+        <button id="btnCancelNewProp" class="touch-btn rounded-xl bg-slate-900 text-slate-300 font-bold text-xs">Cancelar</button>
+        <button id="btnSaveNewProp" class="touch-btn rounded-xl estate-gradient text-white font-black text-xs shadow">Publicar en Nube</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1WAG9Dt9-YQtXHf-R0ZmQDhn-3oXEAMQ",
+      authDomain: "wicz-catalogos.firebaseapp.com",
+      projectId: "wicz-catalogos",
+      storageBucket: "wicz-catalogos.firebasestorage.app",
+      messagingSenderId: "700096451196",
+      appId: "1:700096451196:web:df3a1702fc62a371442ff9",
+      measurementId: "G-PR53M4QSD6"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const RealEstateCol = db.collection("cat_inmobiliaria");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const AGENCY_SLUG = (urlParams.get("local") || "horizon-propiedades")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]/g, "-") || "horizon-propiedades";
+
+    const $ = id => document.getElementById(id);
+
+    const PROP_CATEGORIES = [
+      { id: "all", name: "Todas", icon: "🏘️" },
+      { id: "casas", name: "Casas", icon: "🏡" },
+      { id: "deptos", name: "Departamentos", icon: "🏢" },
+      { id: "quintas", name: "Quintas", icon: "🌳" },
+      { id: "locales", name: "Locales", icon: "🏪" }
+    ];
+
+    const DEFAULT_PROPERTIES = [
+      {
+        id: "prop-1",
+        title: "Residencia Moderna con Parque y Piscina Climatizada",
+        operation: "Venta",
+        category: "casas",
+        location: "Grand Bourg • Barrio Residencial",
+        price: "USD 165.000",
+        m2: 240,
+        roomsCount: 4,
+        garage: 2,
+        desc: "Desarrollada en dos plantas sobre lote arbolado de 600 m². Amplio living comedor integrado, cocina con isla, 3 dormitorios en suite, galería con parrilla y piscina.",
+        scenes: [
+          {
+            id: "living",
+            name: "1. Living Comedor",
+            image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.15, pitch: 0.02, label: "Ir a Cocina con Isla", targetSceneId: "cocina" },
+              { yaw: 0.72, pitch: 0.04, label: "Salir al Parque y Piscina", targetSceneId: "jardin" }
+            ]
+          },
+          {
+            id: "cocina",
+            name: "2. Cocina & Comedor Diario",
+            image: "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.50, pitch: 0.02, label: "Volver al Living", targetSceneId: "living" },
+              { yaw: 0.85, pitch: -0.05, label: "Subir a Suite Principal", targetSceneId: "dormitorio" }
+            ]
+          },
+          {
+            id: "dormitorio",
+            name: "3. Suite Principal",
+            image: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.30, pitch: 0.05, label: "Bajar a Cocina", targetSceneId: "cocina" },
+              { yaw: 0.78, pitch: 0.02, label: "Ver Balcón y Jardín", targetSceneId: "jardin" }
+            ]
+          },
+          {
+            id: "jardin",
+            name: "4. Parque, Galería y Piscina",
+            image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.25, pitch: 0.0, label: "Entrar al Living Comedor", targetSceneId: "living" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "prop-2",
+        title: "Departamento Duplex Luminoso con Terraza Propia",
+        operation: "Alquiler",
+        category: "deptos",
+        location: "Centro • A 2 cuadras de Estación",
+        price: "$ 680.000 / mes",
+        m2: 95,
+        roomsCount: 3,
+        garage: 1,
+        desc: "Excelente duplex a estrenar con ventanales de piso a techo, cocina equipada con barra desayunadora, balcón terraza con parrilla individual y cochera cubierta.",
+        scenes: [
+          {
+            id: "d-living",
+            name: "1. Estar & Balcón Panorámico",
+            image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.22, pitch: 0.03, label: "Ir a Cocina Integrada", targetSceneId: "d-cocina" },
+              { yaw: 0.68, pitch: 0.0, label: "Ir al Dormitorio", targetSceneId: "d-cuarto" }
+            ]
+          },
+          {
+            id: "d-cocina",
+            name: "2. Cocina Equipada",
+            image: "https://images.unsplash.com/photo-1565538810643-b5bdb714032a?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.55, pitch: 0.02, label: "Volver al Living", targetSceneId: "d-living" }
+            ]
+          },
+          {
+            id: "d-cuarto",
+            name: "3. Dormitorio con Vestidor",
+            image: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1800&q=85",
+            hotspots: [
+              { yaw: 0.40, pitch: 0.02, label: "Volver al Estar", targetSceneId: "d-living" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let state = {
+      agencySlug: AGENCY_SLUG,
+      currentUser: null,
+      isAdmin: false,
+      agencyConfig: {
+        agencyName: "HORIZON PROPIEDADES",
+        whatsapp: "5491168674058",
+        ownerEmail: ""
+      },
+      properties: JSON.parse(JSON.stringify(DEFAULT_PROPERTIES)),
+      selectedCategory: 'all',
+      selectedOp: 'all',
+      search: ''
+    };
+
+    let draftScenes = [];
+
+    function canEdit() {
+      if (!state.currentUser) return false;
+      const userEm = (state.currentUser.email || "").toLowerCase();
+      const ownerEm = (state.agencyConfig.ownerEmail || "").toLowerCase();
+      if (!ownerEm) return true;
+      return userEm === ownerEm;
+    }
+
+    async function loadFromFirestore() {
+      try {
+        const snap = await RealEstateCol.doc(state.agencySlug).get();
+        if (snap.exists) {
+          const d = snap.data();
+          if (d.agencyConfig) state.agencyConfig = { ...state.agencyConfig, ...d.agencyConfig };
+          if (Array.isArray(d.properties)) state.properties = d.properties;
+        } else if (state.agencySlug !== "horizon-propiedades") {
+          state.agencyConfig.agencyName = state.agencySlug.replace(/[-_]/g, " ").toUpperCase();
+          state.properties = [];
+        }
+      } catch (err) {
+        console.warn("Error leyendo propiedades:", err.message);
+      }
+      $('lblAgencyName').textContent = state.agencyConfig.agencyName;
+      document.title = `${state.agencyConfig.agencyName} • Tour 360°`;
+      renderCategories();
+      renderProperties();
+    }
+
+    async function saveToFirestore() {
+      if (!state.currentUser || !canEdit()) {
+        showToast("Iniciá sesión con Google para guardar cambios");
+        return false;
+      }
+      if (!state.agencyConfig.ownerEmail) {
+        state.agencyConfig.ownerEmail = (state.currentUser.email || "").toLowerCase();
+      }
+      try {
+        await RealEstateCol.doc(state.agencySlug).set({
+          slug: state.agencySlug,
+          agencyConfig: state.agencyConfig,
+          properties: state.properties,
+          updatedBy: (state.currentUser.email || "").toLowerCase(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        showToast("Error guardando: " + err.message);
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const box = $('toastBox');
+      box.innerHTML = `<div class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-sky-500/40 whitespace-nowrap">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ''; }, 2600);
+    }
+
+    function renderCategories() {
+      $('categoryTabs').innerHTML = PROP_CATEGORIES.map(c => {
+        const active = state.selectedCategory === c.id;
+        return `
+          <button data-cat="${c.id}" class="btnCat touch-btn h-8 px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition flex-shrink-0 ${
+            active ? 'estate-gradient text-white shadow' : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
+          }">
+            <span>${c.icon}</span><span class="ml-1">${c.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btnCat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderProperties();
+        });
+      });
+    }
+
+    function renderProperties() {
+      const container = $('propertiesContainer');
+      const q = state.search.toLowerCase().trim();
+
+      const filtered = state.properties.filter(p => {
+        if (state.selectedCategory !== 'all' && p.category !== state.selectedCategory) return false;
+        if (state.selectedOp !== 'all' && p.operation !== state.selectedOp) return false;
+        if (q) {
+          const match = p.title.toLowerCase().includes(q) || p.location.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 glass-card rounded-3xl text-xs text-slate-400">No hay propiedades que coincidan con tu búsqueda.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(prop => {
+        const coverImg = (prop.scenes && prop.scenes[0]) ? prop.scenes[0].image : '';
+        const roomsLen = (prop.scenes || []).length;
+        const opColor = prop.operation === 'Venta' ? 'gold-gradient text-slate-950' : 'bg-emerald-600 text-white';
+
+        return `
+          <article class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between shadow-lg hover:border-sky-400/50 transition">
+            <div class="relative w-full aspect-[16/10] bg-slate-900 cursor-pointer btnStartTour" data-id="${prop.id}">
+              <img src="${coverImg}" class="w-full h-full object-cover" alt="${prop.title}" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/30"></div>
+
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shadow ${opColor}">
+                ${prop.operation}
+              </span>
+
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-sky-300 border border-sky-400/40 text-[9px] font-mono font-bold">
+                360° • ${roomsLen} amb.
+              </span>
+
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
+                <strong class="text-base font-black text-amber-300 font-mono drop-shadow">${prop.price}</strong>
+                <span class="px-2.5 py-1 rounded-full estate-gradient text-white font-extrabold text-[10px] shadow flex items-center gap-1">
+                  <i class="fa-solid fa-vr-cardboard"></i> Recorrer
+                </span>
+              </div>
+            </div>
+
+            <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+              <div class="cursor-pointer btnStartTour" data-id="${prop.id}">
+                <span class="text-[10px] text-sky-400 font-bold block truncate">📍 ${prop.location}</span>
+                <h3 class="font-bold text-xs sm:text-sm text-white leading-snug mt-0.5 line-clamp-2">${prop.title}</h3>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-300 font-mono">
+                <span>📐 ${prop.m2} m²</span>
+                <span>🚪 ${prop.roomsCount} amb.</span>
+                <span>🚗 ${prop.garage} coch.</span>
+                ${state.isAdmin ? `<button data-id="${prop.id}" class="btnDeleteProp text-rose-400 hover:text-rose-300 font-sans font-bold">🗑️</button>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btnStartTour').forEach(el => el.addEventListener('click', () => openTourViewer(el.dataset.id)));
+      document.querySelectorAll('.btnDeleteProp').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          state.properties = state.properties.filter(p => p.id !== btn.dataset.id);
+          await saveToFirestore();
+          renderProperties();
+          showToast("Propiedad eliminada");
+        });
+      });
+    }
+
+    // MOTOR 360°
+    const panoViewport = $('panoViewport');
+    const panoCanvas = $('panoCanvas');
+    const panoCtx = panoCanvas.getContext('2d');
+    const hotspotsLayer = $('hotspotsLayer');
+
+    let tourState = {
+      activeProp: null,
+      activeScene: null,
+      imgObj: null,
+      yaw: 0.25,
+      pitch: 0.0,
+      zoom: 1.15,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      autoRotate: true,
+      animFrameId: null
+    };
+
+    function openTourViewer(propId) {
+      const prop = state.properties.find(p => p.id === propId);
+      if (!prop || !prop.scenes || prop.scenes.length === 0) return;
+      tourState.activeProp = prop;
+      $('tourBadgeOp').textContent = prop.operation;
+      $('tourPropTitle').textContent = prop.title;
+      $('tourLocation').textContent = `📍 ${prop.location}`;
+      $('tourPrice').textContent = prop.price;
+      $('tourDescription').textContent = prop.desc || '';
+      $('lblRoomCount').textContent = `${prop.scenes.length} ambientes`;
+      $('tourSpecsBadges').innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">${prop.m2} m²</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">${prop.roomsCount} amb</span>
+      `;
+      $('modalTourViewer').classList.remove('hidden');
+      $('modalTourViewer').classList.add('flex');
+      loadTourScene(prop.scenes[0].id);
+      startTourRenderLoop();
+    }
+
+    function loadTourScene(sceneId) {
+      if (!tourState.activeProp) return;
+      const scene = tourState.activeProp.scenes.find(s => s.id === sceneId) || tourState.activeProp.scenes[0];
+      tourState.activeScene = scene;
+      tourState.yaw = 0.2;
+      tourState.pitch = 0;
+      $('tourCurrentRoomLabel').textContent = `📍 Ambiente actual: ${scene.name}`;
+      $('roomsSelectorStrip').innerHTML = tourState.activeProp.scenes.map(s => {
+        const isCurrent = s.id === scene.id;
+        return `<button data-sid="${s.id}" class="btnSwitchScene touch-btn h-8 px-3 rounded-xl text-[11px] font-bold whitespace-nowrap flex-shrink-0 transition ${isCurrent ? 'estate-gradient text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${s.name}</button>`;
+      }).join('');
+      document.querySelectorAll('.btnSwitchScene').forEach(btn => btn.addEventListener('click', () => loadTourScene(btn.dataset.sid)));
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => { tourState.imgObj = img; buildSceneHotspots(); };
+      img.src = scene.image;
+    }
+
+    function buildSceneHotspots() {
+      hotspotsLayer.innerHTML = '';
+      const spots = (tourState.activeScene && tourState.activeScene.hotspots) || [];
+      spots.forEach(spot => {
+        const btn = document.createElement('button');
+        btn.className = "hotspot-pin pointer-events-auto px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-sky-600 text-white border-2 border-sky-400 text-[10px] font-extrabold shadow-xl flex items-center gap-1.5 transition";
+        btn.innerHTML = `<i class="fa-solid fa-circle-arrow-up text-sky-400"></i><span>${spot.label}</span>`;
+        btn.addEventListener('click', e => { e.stopPropagation(); loadTourScene(spot.targetSceneId); });
+        spot._el = btn;
+        hotspotsLayer.appendChild(btn);
+      });
+    }
+
+    function renderPanoramaFrame() {
+      const vw = panoViewport.clientWidth;
+      const vh = panoViewport.clientHeight;
+      if (vw === 0 || vh === 0) return;
+      if (panoCanvas.width !== vw || panoCanvas.height !== vh) { panoCanvas.width = vw; panoCanvas.height = vh; }
+      if (tourState.autoRotate && !tourState.isDragging) tourState.yaw = (tourState.yaw + 0.00045) % 1;
+
+      const img = tourState.imgObj;
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        panoCtx.fillStyle = '#0f172a'; panoCtx.fillRect(0, 0, vw, vh); return;
+      }
+
+      const scaledH = vh * tourState.zoom;
+      const scaledW = Math.max(vw * 1.8, scaledH * (img.naturalWidth / img.naturalHeight));
+      const maxOffsetY = Math.max(0, (scaledH - vh) / 2);
+      const offsetY = -((scaledH - vh) / 2) + (tourState.pitch * maxOffsetY * 2);
+      let offsetX = -(tourState.yaw * scaledW) % scaledW;
+      if (offsetX > 0) offsetX -= scaledW;
+
+      panoCtx.clearRect(0, 0, vw, vh);
+      for (let x = offsetX; x < vw; x += scaledW) panoCtx.drawImage(img, x, offsetY, scaledW, scaledH);
+
+      const spots = (tourState.activeScene && tourState.activeScene.hotspots) || [];
+      spots.forEach(spot => {
+        if (!spot._el) return;
+        let relYaw = (spot.yaw - tourState.yaw) % 1;
+        if (relYaw < -0.5) relYaw += 1;
+        if (relYaw > 0.5) relYaw -= 1;
+        const screenX = (vw / 2) + (relYaw * scaledW);
+        const screenY = (vh * 0.55) + (spot.pitch * vh) + (tourState.pitch * maxOffsetY);
+        if (screenX > -60 && screenX < vw + 60) {
+          spot._el.style.display = 'flex';
+          spot._el.style.left = `${screenX}px`;
+          spot._el.style.top = `${screenY}px`;
+        } else spot._el.style.display = 'none';
+      });
+    }
+
+    function startTourRenderLoop() {
+      cancelAnimationFrame(tourState.animFrameId);
+      const loop = () => { renderPanoramaFrame(); tourState.animFrameId = requestAnimationFrame(loop); };
+      loop();
+    }
+
+    function onPanoDown(x, y) { tourState.isDragging = true; tourState.lastX = x; tourState.lastY = y; }
+    function onPanoMove(x, y) {
+      if (!tourState.isDragging) return;
+      tourState.yaw = (tourState.yaw - (x - tourState.lastX) * 0.00085 + 1) % 1;
+      tourState.pitch = Math.max(-0.45, Math.min(0.45, tourState.pitch + (y - tourState.lastY) * 0.0012));
+      tourState.lastX = x; tourState.lastY = y;
+    }
+
+    panoViewport.addEventListener('mousedown', e => onPanoDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => onPanoMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => { tourState.isDragging = false; });
+    panoViewport.addEventListener('touchstart', e => { if (e.touches.length === 1) onPanoDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    panoViewport.addEventListener('touchmove', e => { if (e.touches.length === 1) onPanoMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', () => { tourState.isDragging = false; });
+
+    $('btnToggleAutoRotate').addEventListener('click', () => { tourState.autoRotate = !tourState.autoRotate; });
+    $('btnZoomIn').addEventListener('click', () => { tourState.zoom = Math.min(1.9, tourState.zoom + 0.15); });
+    $('btnZoomOut').addEventListener('click', () => { tourState.zoom = Math.max(1.0, tourState.zoom - 0.15); });
+    $('btnTourFullscreen').addEventListener('click', () => {
+      const c = $('tourModalCard');
+      c.classList.toggle('sm:h-[92vh]'); c.classList.toggle('sm:max-w-2xl'); c.classList.toggle('sm:rounded-3xl');
+    });
+    $('btnCloseTour').addEventListener('click', () => { cancelAnimationFrame(tourState.animFrameId); $('modalTourViewer').classList.add('hidden'); });
+
+    $('btnTourBookVisit').addEventListener('click', () => {
+      if (!tourState.activeProp) return;
+      const p = tourState.activeProp;
+      const msg = `🏠 *CONSULTA • ${state.agencyConfig.agencyName.toUpperCase()}*\n\nEstuve recorriendo en 360°:\n✨ *${p.title}* (${p.operation})\n📍 ${p.location}\n💰 ${p.price}\n\n¿Me gustaría coordinar una visita?`;
+      window.open(`https://wa.me/${(state.agencyConfig.whatsapp || '5491168674058').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    // AUTH GOOGLE
+    function applyModeUI() {
+      if (state.isAdmin && state.currentUser) {
+        $('lblToggleAdmin').textContent = 'Salir';
+        $('iconToggleAdmin').className = 'fa-solid fa-right-from-bracket mr-1.5 text-xs text-rose-400';
+        $('badgeMode').textContent = 'MODO AGENTE';
+        $('btnOpenSettings').classList.remove('hidden');
+        $('clientDock').classList.add('hidden');
+        $('adminDock').classList.remove('hidden');
+        $('adminDock').classList.add('flex');
+      } else {
+        $('lblToggleAdmin').textContent = 'Entrar con Google';
+        $('iconToggleAdmin').className = 'fa-brands fa-google mr-1.5 text-xs';
+        $('badgeMode').textContent = 'TOUR 360°';
+        $('btnOpenSettings').classList.add('hidden');
+        $('clientDock').classList.remove('hidden');
+        $('adminDock').classList.add('hidden');
+      }
+      renderProperties();
+    }
+
+    auth.onAuthStateChanged(user => {
+      state.currentUser = user || null;
+      state.isAdmin = Boolean(user && canEdit());
+      applyModeUI();
+    });
+
+    $('btnToggleAdmin').addEventListener('click', async () => {
+      if (state.currentUser) {
+        await auth.signOut();
+        state.currentUser = null; state.isAdmin = false; applyModeUI();
+      } else {
+        $('lblAuthError').textContent = '';
+        $('modalAuth').classList.remove('hidden'); $('modalAuth').classList.add('flex');
+      }
+    });
+
+    $('btnCancelAuth').addEventListener('click', () => $('modalAuth').classList.add('hidden'));
+    $('btnGoogleSignIn').addEventListener('click', async () => {
+      try {
+        const cred = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        state.currentUser = cred.user;
+        if (!canEdit()) {
+          await auth.signOut(); state.currentUser = null;
+          $('lblAuthError').textContent = 'Esta inmobiliaria ya pertenece a otra cuenta.'; return;
+        }
+        $('modalAuth').classList.add('hidden'); state.isAdmin = true; applyModeUI();
+        showToast('Panel inmobiliario activo');
+      } catch (e) {
+        $('lblAuthError').textContent = 'No se pudo iniciar sesión con Google.';
+      }
+    });
+
+    // CONFIGURACIÓN
+    $('btnOpenSettings').addEventListener('click', () => {
+      $('inCfgAgencyName').value = state.agencyConfig.agencyName;
+      $('inCfgAgencyPhone').value = state.agencyConfig.whatsapp;
+      $('modalSettings').classList.remove('hidden'); $('modalSettings').classList.add('flex');
+    });
+    $('btnCloseSettings').addEventListener('click', () => $('modalSettings').classList.add('hidden'));
+    $('btnSaveSettings').addEventListener('click', async () => {
+      state.agencyConfig.agencyName = $('inCfgAgencyName').value.trim() || 'HORIZON PROPIEDADES';
+      state.agencyConfig.whatsapp = $('inCfgAgencyPhone').value.trim() || '5491168674058';
+      if (await saveToFirestore()) {
+        $('lblAgencyName').textContent = state.agencyConfig.agencyName;
+        $('modalSettings').classList.add('hidden');
+        showToast('Datos guardados en Firebase');
+      }
+    });
+
+    $('btnCopyAgencyLink').addEventListener('click', () => {
+      const link = `${window.location.origin}${window.location.pathname}?local=${encodeURIComponent(state.agencySlug)}`;
+      navigator.clipboard?.writeText(link);
+      showToast('🔗 Enlace copiado para clientes');
+    });
+
+    // ALTA DE PROPIEDADES
+    function renderDraftRooms() {
+      $('draftRoomsList').innerHTML = draftScenes.map((s, idx) => `
+        <div class="flex items-center justify-between bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
+          <span class="text-sky-300 font-bold truncate">${idx + 1}. ${s.name}</span>
+          <button type="button" data-idx="${idx}" class="btnDelDraftRoom text-rose-400 font-bold">✕</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.btnDelDraftRoom').forEach(b => b.addEventListener('click', () => { draftScenes.splice(parseInt(b.dataset.idx), 1); renderDraftRooms(); }));
+    }
+
+    $('btnNewProperty').addEventListener('click', () => {
+      draftScenes = []; renderDraftRooms();
+      $('modalNewProp').classList.remove('hidden'); $('modalNewProp').classList.add('flex');
+    });
+    $('btnCloseNewProp').addEventListener('click', () => $('modalNewProp').classList.add('hidden'));
+    $('btnCancelNewProp').addEventListener('click', () => $('modalNewProp').classList.add('hidden'));
+
+    $('inRoomPhotoUpload').addEventListener('change', function(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 1000;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          $('inNewRoomImg').value = canvas.toDataURL('image/jpeg', 0.65);
+          showToast("Foto lista, tocá '+' para sumar el ambiente");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('btnAddRoomToDraft').addEventListener('click', () => {
+      const name = $('inNewRoomName').value.trim() || `Ambiente ${draftScenes.length + 1}`;
+      const image = $('inNewRoomImg').value.trim();
+      if (!image) { showToast("Subí una foto o pegá un enlace"); return; }
+      draftScenes.push({ id: `sc-${Date.now()}-${draftScenes.length}`, name, image, hotspots: [] });
+      $('inNewRoomName').value = ''; $('inNewRoomImg').value = '';
+      renderDraftRooms();
+    });
+
+    $('btnSaveNewProp').addEventListener('click', async () => {
+      const title = $('inPropTitle').value.trim();
+      if (!title) { showToast("Ingresá el título de la propiedad"); return; }
+      if (draftScenes.length === 0) {
+        draftScenes.push({ id: 'sc-def', name: '1. Vista Principal', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85', hotspots: [] });
+      }
+      draftScenes.forEach((sc, idx) => {
+        const nextSc = draftScenes[(idx + 1) % draftScenes.length];
+        if (draftScenes.length > 1) sc.hotspots = [{ yaw: 0.25, pitch: 0.02, label: `Ir a ${nextSc.name}`, targetSceneId: nextSc.id }];
+      });
+
+      state.properties.unshift({
+        id: `prop-${Date.now()}`,
+        title,
+        operation: $('inPropOp').value,
+        category: $('inPropType').value,
+        location: $('inPropLoc').value.trim() || 'Ubicación a consultar',
+        price: $('inPropPrice').value.trim() || 'Consultar',
+        m2: parseInt($('inPropM2').value) || 120,
+        roomsCount: parseInt($('inPropRoomsCount').value) || 3,
+        garage: parseInt($('inPropGarage').value) || 1,
+        desc: $('inPropDesc').value.trim(),
+        scenes: draftScenes
+      });
+
+      if (await saveToFirestore()) {
+        $('modalNewProp').classList.add('hidden');
+        renderProperties();
+        showToast("¡Propiedad publicada en la nube!");
+      }
+    });
+
+    $('btnResetDemo').addEventListener('click', async () => {
+      state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPERTIES));
+      if (await saveToFirestore()) { renderProperties(); showToast("Propiedades de muestra restauradas"); }
+    });
+
+    $('btnGeneralWhatsApp').addEventListener('click', () => {
+      const msg = `🏠 ¡Hola ${state.agencyConfig.agencyName}! Me gustaría recibir asesoramiento inmobiliario.`;
+      window.open(`https://wa.me/${(state.agencyConfig.whatsapp || '5491168674058').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    $('searchInput').addEventListener('input', e => { state.search = e.target.value; renderProperties(); });
+    $('selOperationFilter').addEventListener('change', e => { state.selectedOp = e.target.value; renderProperties(); });
+
+    window.addEventListener('DOMContentLoaded', () => { loadFromFirestore(); });
+  </script>
+</body>
+</html>

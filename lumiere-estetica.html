@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lumière Estética & Spa ✨ • Turnos Online</title>
+
+  <!-- Firebase SDKs (Compat 10.12.2) conectados a wicz-catalogos -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: auto !important;
+      -webkit-user-select: auto !important;
+    }
+
+    body {
+      background-color: #fdf8f6;
+      color: #1f2937;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: max(0.4rem, var(--sat));
+      padding-bottom: max(5.2rem, var(--sab));
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(244, 114, 182, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 88% 8%, rgba(217, 119, 6, 0.11) 0%, transparent 45%);
+    }
+
+    .font-serif-lux {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .rose-gold-gradient {
+      background: linear-gradient(135deg, #be185d 0%, #db2777 52%, #d97706 100%);
+    }
+
+    .plum-gradient {
+      background: linear-gradient(135deg, #3b0764 0%, #831843 100%);
+    }
+
+    .spa-card {
+      background: #ffffff;
+      border: 1px solid #fce7f3;
+      box-shadow: 0 8px 24px -6px rgba(190, 24, 93, 0.08);
+    }
+
+    .touch-btn {
+      min-height: 42px;
+      min-width: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .touch-btn:active { transform: scale(0.97); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="flex flex-col justify-between max-w-2xl md:max-w-5xl lg:max-w-6xl mx-auto min-h-[100dvh] px-2.5 md:px-6 relative">
+
+  <!-- CABECERA -->
+  <header class="spa-card rounded-3xl p-3 md:px-5 flex items-center justify-between gap-2 flex-shrink-0 z-30 mb-3">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
+      <div class="w-11 h-11 rounded-2xl rose-gold-gradient flex items-center justify-center text-white font-black text-xl shadow-md flex-shrink-0">
+        <i class="fa-solid fa-spa"></i>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="lblCenterName" class="font-black text-xs sm:text-base md:text-lg text-slate-900 truncate">
+            LUMIÈRE ESTÉTICA & SPA
+          </h1>
+          <span id="badgeMode" class="hidden sm:inline-block text-[9px] px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 border border-pink-200 font-mono font-bold uppercase">
+            TURNOS ONLINE 24 HS
+          </span>
+        </div>
+        <p id="lblCenterAddress" class="text-[10px] md:text-xs text-slate-500 font-medium truncate mt-0.5">
+          ✨ Av. Libertador 850 • Facial, Corporal, Uñas, Pestañas & Depilación Láser
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <a href="index.html" class="touch-btn h-9 w-9 rounded-2xl bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200 text-xs" title="Volver a la Vitrina">
+        <i class="fa-solid fa-house"></i>
+      </a>
+
+      <button id="btnToggleAdmin" class="touch-btn h-9 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-pink-200 font-bold text-xs shadow-sm whitespace-nowrap">
+        <i id="iconToggleAdmin" class="fa-brands fa-google mr-1.5 text-xs text-amber-300"></i>
+        <span id="lblToggleAdmin">Entrar con Google</span>
+      </button>
+
+      <button id="btnOpenCenterCfg" class="hidden touch-btn h-9 w-9 rounded-2xl bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 text-xs" title="Configurar Estética">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 mb-4 space-y-4">
+
+    <!-- VISTA A: PORTADA PÚBLICA -->
+    <section id="viewPublicHome" class="space-y-4">
+      <div class="rose-gold-gradient rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-7 space-y-2.5">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-amber-200 animate-pulse"></span>
+              Agenda Online Abierta 24/7
+            </span>
+            <h2 class="font-serif-lux text-3xl sm:text-4xl font-bold leading-tight">
+              Tu momento de cuidado y bienestar, reservado en segundos.
+            </h2>
+            <p class="text-xs sm:text-sm text-pink-50 leading-relaxed">
+              Elegí tu tratamiento, especialista, día y horario disponible desde tu celular sin esperar respuesta.
+            </p>
+          </div>
+
+          <div class="md:col-span-5 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 space-y-2.5 text-center">
+            <strong class="block text-sm font-black uppercase tracking-wide">¿Querés agendar tu sesión?</strong>
+            <button id="btnHeroStartTurnos" class="touch-btn w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-pink-50 text-pink-900 font-black text-xs sm:text-sm uppercase tracking-wider shadow-md flex items-center justify-center gap-2">
+              <i class="fa-solid fa-calendar-check text-pink-600 text-base"></i>
+              <span>Reservar Turno Aquí</span>
+            </button>
+            <p id="lblHeroPhones" class="text-[11px] text-pink-100 font-mono">
+              ☎️ Turnos y Consultas: (011) 4488-9020
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button id="btnPublicInfoGuide" class="spa-card rounded-3xl p-4 text-left hover:border-pink-400 transition space-y-1.5">
+          <div class="w-10 h-10 rounded-2xl bg-pink-100 text-pink-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-circle-info"></i>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">Info & Preparación Previa</h3>
+          <p class="text-xs text-slate-500">Recomendaciones antes de depilación láser, faciales y política de 24 hs.</p>
+        </button>
+
+        <button id="btnPublicTreatments" class="spa-card rounded-3xl p-4 text-left hover:border-amber-400 transition space-y-1.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-sparkles"></i>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">Tratamientos & Tarifario</h3>
+          <p class="text-xs text-slate-500">Explorá nuestros servicios faciales, corporales, uñas y pestañas.</p>
+        </button>
+
+        <button id="btnOpenSurveyModal" class="spa-card rounded-3xl p-4 text-left hover:border-purple-400 transition space-y-1.5">
+          <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-heart"></i>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">Contanos tu Experiencia</h3>
+          <p class="text-xs text-slate-500">Dejanos tu valoración sobre la atención y resultados recibidos.</p>
+        </button>
+      </div>
+
+      <div class="spa-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-pink-100 pb-2">
+          <h3 class="font-black text-sm text-slate-900">✨ Tratamientos Destacados</h3>
+          <span class="text-[10px] font-bold text-pink-700 bg-pink-50 px-2.5 py-0.5 rounded-full">Tarifas vigentes</span>
+        </div>
+        <div id="publicTreatmentsPreview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- VISTA B: IDENTIFICACIÓN DE LA CLIENTA -->
+    <section id="viewClientAuth" class="hidden max-w-md mx-auto">
+      <div class="spa-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl rose-gold-gradient text-white flex items-center justify-center text-lg">
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div>
+              <h2 class="font-black text-base text-slate-900">Portal de Clientas</h2>
+              <p class="text-[11px] text-slate-500">Ingresá con tu DNI o Celular para gestionar tus sesiones</p>
+            </div>
+          </div>
+          <button id="btnBackFromClientAuth" class="touch-btn px-3 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+            ← Volver
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-pink-50 p-1 rounded-2xl text-xs font-extrabold">
+          <button id="tabClientLogin" class="py-2 rounded-xl bg-white text-pink-800 shadow-xs">Ya tengo ficha</button>
+          <button id="tabClientRegister" class="py-2 rounded-xl text-slate-500">Soy nueva (1.ª vez)</button>
+        </div>
+
+        <form id="formClientLogin" class="space-y-3 text-xs" onsubmit="return false;">
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">D.N.I. o Celular (sin puntos ni espacios):</label>
+            <input id="inCliLoginId" type="text" inputmode="numeric" placeholder="Ej: 1155554444 o 34567890" class="w-full bg-slate-50 border border-slate-300 focus:border-pink-500 rounded-xl px-3.5 py-2.5 font-mono font-bold text-sm text-slate-900 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Contraseña:</label>
+            <input id="inCliLoginPass" type="password" placeholder="••••••" class="w-full bg-slate-50 border border-slate-300 focus:border-pink-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none" />
+          </div>
+          <p id="lblCliLoginErr" class="text-xs font-bold text-rose-600 text-center min-h-[16px]"></p>
+          <button id="btnSubmitClientLogin" type="button" class="touch-btn w-full py-3.5 rounded-2xl rose-gold-gradient text-white font-black text-xs uppercase tracking-wider shadow-md">
+            Ingresar a Mis Turnos
+          </button>
+        </form>
+
+        <form id="formClientRegister" class="hidden space-y-2.5 text-xs" onsubmit="return false;">
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-500 mb-0.5">Nombre y Apellido:</label>
+            <input id="inCliRegName" type="text" placeholder="Ej: Valentina Morales" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-black uppercase text-slate-500 mb-0.5">DNI o Celular (Usuario):</label>
+              <input id="inCliRegId" type="text" inputmode="numeric" placeholder="1155554444" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-black uppercase text-slate-500 mb-0.5">Crear Contraseña:</label>
+              <input id="inCliRegPass" type="password" placeholder="••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-black uppercase text-slate-500 mb-0.5">WhatsApp de contacto:</label>
+              <input id="inCliRegPhone" type="tel" placeholder="11 5555-4444" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-black uppercase text-slate-500 mb-0.5">Observación / Alergias:</label>
+              <input id="inCliRegNotes" type="text" placeholder="Opcional" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 outline-none" />
+            </div>
+          </div>
+          <p id="lblCliRegErr" class="text-xs font-bold text-rose-600 text-center min-h-[16px]"></p>
+          <button id="btnSubmitClientRegister" type="button" class="touch-btn w-full py-3 rounded-2xl rose-gold-gradient text-white font-black text-xs uppercase tracking-wider shadow-md">
+            Crear Ficha y Reservar
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA C: PANEL CLIENTA LOGUEADA -->
+    <section id="viewClientPortal" class="hidden space-y-4">
+      <div class="spa-card rounded-3xl p-4 flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase text-pink-700 bg-pink-50 px-2.5 py-0.5 rounded-full border border-pink-200">
+            Clienta Identificada
+          </span>
+          <h2 id="lblLoggedClientName" class="text-base sm:text-lg font-black text-slate-900 mt-1">
+            VALENTINA MORALES
+          </h2>
+          <p id="lblLoggedClientMeta" class="text-xs text-slate-500 font-mono">
+            ID: 1155554444 • Bienvenida a tu espacio de cuidado
+          </p>
+        </div>
+
+        <button id="btnClientLogout" class="touch-btn px-3.5 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">
+          <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Salir
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button data-ctab="info" class="btnClientTab spa-card rounded-2xl p-3.5 text-left hover:border-slate-400 transition border-2 border-transparent">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center">1</span>
+            <i class="fa-solid fa-sparkles text-slate-700 text-base"></i>
+          </div>
+          <strong class="block text-xs sm:text-sm font-black text-slate-900">Cuidados & Info</strong>
+          <span class="text-[10px] text-slate-500 block">Preparación y normas</span>
+        </button>
+
+        <button data-ctab="book" class="btnClientTab spa-card rounded-2xl p-3.5 text-left hover:border-pink-500 transition border-2 border-pink-500 bg-pink-50/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-lg bg-pink-600 text-white font-mono font-bold text-xs flex items-center justify-center">2</span>
+            <i class="fa-solid fa-calendar-plus text-pink-600 text-base"></i>
+          </div>
+          <strong class="block text-xs sm:text-sm font-black text-slate-900">Turnos Online</strong>
+          <span class="text-[10px] text-pink-700 font-bold block">Reservar nueva sesión</span>
+        </button>
+
+        <button data-ctab="assigned" class="btnClientTab spa-card rounded-2xl p-3.5 text-left hover:border-amber-500 transition border-2 border-transparent">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-lg bg-amber-500 text-white font-mono font-bold text-xs flex items-center justify-center">3</span>
+            <i class="fa-solid fa-bookmark text-amber-500 text-base"></i>
+          </div>
+          <strong class="block text-xs sm:text-sm font-black text-slate-900">Mis Sesiones</strong>
+          <span id="lblBadgeAssignedCount" class="text-[10px] text-amber-700 font-bold block">0 vigentes</span>
+        </button>
+
+        <button data-ctab="cancel" class="btnClientTab spa-card rounded-2xl p-3.5 text-left hover:border-rose-500 transition border-2 border-transparent">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-lg bg-rose-600 text-white font-mono font-bold text-xs flex items-center justify-center">4</span>
+            <i class="fa-solid fa-calendar-xmark text-rose-600 text-base"></i>
+          </div>
+          <strong class="block text-xs sm:text-sm font-black text-slate-900">Cancelación</strong>
+          <span class="text-[10px] text-slate-500 block">Liberar horario</span>
+        </button>
+      </div>
+
+      <div id="panelCli-info" class="hidden spa-card rounded-3xl p-5 space-y-3 text-xs">
+        <h3 class="font-black text-base text-slate-900 border-b border-pink-100 pb-2">
+          ✨ Cuidados Previos & Políticas del Centro
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-pink-50/70 border border-pink-100 space-y-1">
+            <strong class="text-pink-900 block">Depilación Láser Definitiva</strong>
+            <p class="text-slate-600">Asistir con la zona rasurada 24 hs antes, piel limpia sin cremas, desodorante ni autobronceante.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100 space-y-1">
+            <strong class="text-amber-900 block">Reprogramación y Cancelación (24 hs)</strong>
+            <p class="text-slate-600">Podés cancelar o reprogramar tu sesión online hasta <strong>24 horas antes</strong> sin cargo.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100 space-y-1">
+            <strong class="text-purple-900 block">Servicios de Uñas y Pestañas</strong>
+            <p class="text-slate-600">Venir sin maquillaje en ojos para lifting/extensiones. Si necesitás retirado previo, avisar por WhatsApp.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <strong class="text-slate-900 block">Puntualidad y Tolerancia</strong>
+            <p class="text-slate-600">Tolerancia máxima de llegada de 10 minutos para respetar la agenda.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelCli-book" class="spa-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-pink-100 pb-2.5">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-pink-600">Agenda Estética</span>
+            <h3 class="font-black text-base text-slate-900">Elegí tu Tratamiento y Horario</h3>
+          </div>
+          <span id="lblSelectedServicePrice" class="text-xs font-mono font-black px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+            $0
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">1. Seleccioná Tratamiento / Servicio:</label>
+            <select id="selBookTreatment" class="w-full bg-slate-50 border-2 border-slate-200 focus:border-pink-500 rounded-2xl px-3.5 py-2.5 font-bold text-slate-900 outline-none"></select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">2. Seleccioná Especialista:</label>
+            <select id="selBookSpecialist" class="w-full bg-slate-50 border-2 border-slate-200 focus:border-pink-500 rounded-2xl px-3.5 py-2.5 font-bold text-slate-900 outline-none"></select>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-black text-slate-800">
+              3. Horarios Disponibles — <span id="lblSelectedSpecBanner" class="text-pink-700">Todas las especialistas</span>
+            </span>
+            <input id="inFilterFromDate" type="date" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1 text-xs font-mono font-bold text-slate-800 outline-none" />
+          </div>
+
+          <div id="freeSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto no-scrollbar p-0.5"></div>
+        </div>
+
+        <div id="confirmSlotBar" class="hidden p-3.5 rounded-2xl bg-pink-50 border-2 border-pink-500 flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-xs">
+            <span class="text-[10px] font-black uppercase text-pink-700 block">Sesión Seleccionada:</span>
+            <strong id="lblChosenSlotSummary" class="text-sm font-black text-slate-900">Sáb. 5 de Dic • 11:00 hs</strong>
+          </div>
+          <button id="btnFinalizeBooking" class="touch-btn px-5 py-3 rounded-2xl rose-gold-gradient text-white font-black text-xs uppercase tracking-wider shadow-md">
+            ✨ Confirmar Sesión
+          </button>
+        </div>
+      </div>
+
+      <div id="panelCli-assigned" class="hidden spa-card rounded-3xl p-5 space-y-3">
+        <h3 class="font-black text-base text-slate-900 border-b border-pink-100 pb-2">
+          🔖 Mis Sesiones Reservadas
+        </h3>
+        <div id="clientAssignedList" class="space-y-2.5"></div>
+      </div>
+
+      <div id="panelCli-cancel" class="hidden spa-card rounded-3xl p-5 space-y-3">
+        <div class="border-b border-pink-100 pb-2">
+          <h3 class="font-black text-base text-rose-700">🗑️ Cancelar una Sesión Vigente</h3>
+          <p class="text-xs text-slate-500">Seleccioná la sesión que necesitás cancelar para liberar ese horario inmediatamente.</p>
+        </div>
+        <div id="clientCancelList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- VISTA D: PANEL RECEPCIÓN / DUEÑA -->
+    <section id="viewAdminReception" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div class="spa-card p-3 rounded-2xl">
+          <span class="text-[9px] font-extrabold uppercase text-slate-400">Sesiones Agendadas</span>
+          <strong id="kpiTotalBookings" class="text-xl font-black text-pink-700 font-mono block mt-0.5">0</strong>
+        </div>
+        <div class="spa-card p-3 rounded-2xl">
+          <span class="text-[9px] font-extrabold uppercase text-slate-400">Especialistas</span>
+          <strong id="kpiTotalSpecialists" class="text-xl font-black text-amber-700 font-mono block mt-0.5">0</strong>
+        </div>
+        <div class="spa-card p-3 rounded-2xl">
+          <span class="text-[9px] font-extrabold uppercase text-slate-400">Tratamientos</span>
+          <strong id="kpiTotalTreatments" class="text-xl font-black text-slate-900 font-mono block mt-0.5">0</strong>
+        </div>
+        <div class="spa-card p-3 rounded-2xl">
+          <span class="text-[9px] font-extrabold uppercase text-slate-400">Opiniones</span>
+          <strong id="kpiTotalSurveys" class="text-xl font-black text-purple-600 font-mono block mt-0.5">0</strong>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+        <button data-atab="agenda" class="btnAdminTab touch-btn px-4 h-9 rounded-full rose-gold-gradient text-white font-black">📅 Agenda de Turnos</button>
+        <button data-atab="treatments" class="btnAdminTab touch-btn px-4 h-9 rounded-full bg-white text-slate-700 border border-slate-200 font-bold">✨ Tratamientos y Precios</button>
+        <button data-atab="specialists" class="btnAdminTab touch-btn px-4 h-9 rounded-full bg-white text-slate-700 border border-slate-200 font-bold">👩‍💼 Especialistas</button>
+        <button data-atab="surveys" class="btnAdminTab touch-btn px-4 h-9 rounded-full bg-white text-slate-700 border border-slate-200 font-bold">⭐ Encuestas</button>
+      </div>
+
+      <div id="adminTab-agenda" class="spa-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-black text-sm text-slate-900">Turnos Reservados</h3>
+          <button id="btnAdminNewManualBooking" class="touch-btn px-3.5 h-9 rounded-xl rose-gold-gradient text-white font-bold text-xs">
+            + Agendar Turno WhatsApp / Mostrador
+          </button>
+        </div>
+        <div id="adminBookingsList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <div id="adminTab-treatments" class="hidden spa-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-black text-sm text-slate-900">Carta de Servicios & Tarifas</h3>
+          <button id="btnAdminAddTreatment" class="touch-btn px-3.5 h-9 rounded-xl rose-gold-gradient text-white font-bold text-xs">
+            + Nuevo Tratamiento
+          </button>
+        </div>
+        <div id="adminTreatmentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      </div>
+
+      <div id="adminTab-specialists" class="hidden spa-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-black text-sm text-slate-900">Equipo Profesional & Horarios</h3>
+          <button id="btnAdminAddSpecialist" class="touch-btn px-3.5 h-9 rounded-xl rose-gold-gradient text-white font-bold text-xs">
+            + Agregar Especialista
+          </button>
+        </div>
+        <div id="adminSpecialistsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      </div>
+
+      <div id="adminTab-surveys" class="hidden spa-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-black text-sm text-slate-900">Valoraciones de Clientas</h3>
+        <div id="adminSurveysList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA INFERIOR FLOTANTE -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-pink-100 px-3 md:px-6 py-2 flex items-center justify-between max-w-2xl md:max-w-5xl lg:max-w-6xl mx-auto md:rounded-t-2xl md:border-x shadow-lg">
+    <div id="publicFooterDock" class="flex items-center justify-between w-full gap-2">
+      <div class="min-w-0">
+        <span class="text-[11px] font-black text-slate-900 block truncate">¿Querés asesoramiento personalizado sobre un tratamiento?</span>
+        <span class="text-[10px] text-slate-500 block truncate">Escribinos directo por WhatsApp</span>
+      </div>
+      <button id="btnFooterWhatsApp" class="touch-btn px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow flex items-center gap-1.5 flex-shrink-0">
+        <i class="fa-brands fa-whatsapp text-base"></i>
+        <span>Consultanos</span>
+      </button>
+    </div>
+
+    <div id="adminFooterDock" class="hidden items-center justify-between w-full gap-2">
+      <button id="btnCopyCenterLink" class="touch-btn flex-1 rounded-xl bg-emerald-600 text-white font-black text-xs">
+        <i class="fa-solid fa-link mr-1.5"></i> Copiar Link de Turnos para Instagram / WhatsApp
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL LOGIN CON GOOGLE (RECEPCIÓN / DUEÑA) -->
+  <div id="modalAdminAuth" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 text-center shadow-2xl" onclick="event.stopPropagation()">
+      <div class="w-12 h-12 rounded-2xl plum-gradient text-pink-200 flex items-center justify-center text-xl mx-auto shadow">
+        <i class="fa-solid fa-spa"></i>
+      </div>
+      <h2 class="font-black text-sm text-slate-900 uppercase">Administrá tu Estética</h2>
+      <p class="text-[11px] text-slate-500 leading-relaxed">Iniciá sesión con tu cuenta de Google para gestionar turnos, tratamientos, precios y especialistas.</p>
+
+      <button id="btnConfirmGoogleAuth" type="button" class="touch-btn w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shadow-lg flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-amber-300 text-sm"></i>
+        <span>Continuar con Google</span>
+      </button>
+
+      <p id="lblAdminAuthErr" class="text-[10px] font-bold text-rose-600 text-center min-h-[14px]"></p>
+
+      <button id="btnCancelAdminAuth" type="button" class="touch-btn w-full rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL ENCUESTA -->
+  <div id="modalSurvey" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-pink-100">
+        <h3 class="font-black text-sm text-slate-900">💖 Contanos tu Experiencia</h3>
+        <button id="btnCloseSurvey" class="text-slate-400">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-1">Calificación:</label>
+        <select id="inSurveyScore" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-amber-700">
+          <option value="5">⭐⭐⭐⭐⭐ Excelente (5/5)</option>
+          <option value="4">⭐⭐⭐⭐ Muy Buena (4/5)</option>
+          <option value="3">⭐⭐⭐ Buena (3/5)</option>
+          <option value="2">⭐⭐ Regular (2/5)</option>
+          <option value="1">⭐ A mejorar (1/5)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-1">Tu nombre (opcional):</label>
+        <input id="inSurveyName" type="text" placeholder="Ej: Camila R." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-1">Comentario:</label>
+        <textarea id="inSurveyComment" rows="3" placeholder="Contanos qué tratamiento te realizaste y cómo te sentiste..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2"></textarea>
+      </div>
+      <button id="btnSubmitSurvey" class="touch-btn w-full py-3 rounded-2xl rose-gold-gradient text-white font-black uppercase">Enviar Opinión</button>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR TRATAMIENTO -->
+  <div id="modalAddTreatment" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 text-xs shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-pink-100">
+        <h3 class="font-black text-slate-900 uppercase">Nuevo Tratamiento</h3>
+        <button id="btnCloseAddTreatment" class="text-slate-400">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre del Tratamiento:</label>
+        <input id="inTrtName" type="text" placeholder="Ej: Limpieza Facial Profunda + Punta de Diamante" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Categoría:</label>
+          <select id="inTrtCat" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-bold">
+            <option value="FACIAL">✨ Facial</option>
+            <option value="CORPORAL">💆‍♀️ Corporal</option>
+            <option value="UÑAS & MIRADA">💅 Uñas & Mirada</option>
+            <option value="DEPILACIÓN LÁSER">⚡ Depilación Láser</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-pink-700 mb-0.5">Precio Sesión ($):</label>
+          <input id="inTrtPrice" type="number" value="18000" class="w-full bg-slate-50 border border-pink-300 rounded-xl px-2.5 py-2 font-mono font-black text-pink-800">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Duración aproximada:</label>
+        <input id="inTrtDuration" type="text" value="45 min" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono">
+      </div>
+      <button id="btnSaveNewTreatment" class="touch-btn w-full py-2.5 rounded-xl rose-gold-gradient text-white font-black">☁️ Guardar Tratamiento</button>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR ESPECIALISTA -->
+  <div id="modalAddSpecialist" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 text-xs shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-pink-100">
+        <h3 class="font-black text-slate-900 uppercase">Agregar Especialista</h3>
+        <button id="btnCloseAddSpecialist" class="text-slate-400">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre de la Profesional:</label>
+        <input id="inSpecName" type="text" placeholder="Ej: CAMILA • COSMIATRA" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Área Principal:</label>
+        <select id="inSpecArea" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+          <option value="FACIAL">✨ Facial</option>
+          <option value="CORPORAL">💆‍♀️ Corporal</option>
+          <option value="UÑAS & MIRADA">💅 Uñas & Mirada</option>
+          <option value="DEPILACIÓN LÁSER">⚡ Depilación Láser</option>
+          <option value="TODAS">🌟 Todas las áreas</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Días y Horarios:</label>
+          <input id="inSpecHours" type="text" value="Mar a Sáb • 09:30 a 18:30" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Intervalo Turnos:</label>
+          <select id="inSpecInterval" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-mono font-bold">
+            <option value="30" selected>Cada 30 min</option>
+            <option value="45">Cada 45 min</option>
+            <option value="60">Cada 60 min</option>
+          </select>
+        </div>
+      </div>
+      <button id="btnSaveNewSpecialist" class="touch-btn w-full py-2.5 rounded-xl rose-gold-gradient text-white font-black">☁️ Guardar Especialista</button>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURAR ESTÉTICA -->
+  <div id="modalCenterCfg" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-2.5 text-xs shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-pink-100">
+        <h3 class="font-black text-slate-900 uppercase">Configuración del Centro</h3>
+        <button id="btnCloseCenterCfg" class="text-slate-400">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre del Centro de Estética:</label>
+        <input id="inCfgCenterName" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-bold">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Dirección y Especialidades:</label>
+        <input id="inCfgCenterAddr" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Teléfono Fijo:</label>
+          <input id="inCfgCenterPhones" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">WhatsApp Turnos:</label>
+          <input id="inCfgCenterWa" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-mono font-bold">
+        </div>
+      </div>
+      <button id="btnSaveCenterCfg" class="touch-btn w-full py-2.5 rounded-xl rose-gold-gradient text-white font-black mt-2">
+        💾 Guardar Configuración
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1WAG9Dt9-YQtXHf-R0ZmQDhn-3oXEAMQ",
+      authDomain: "wicz-catalogos.firebaseapp.com",
+      projectId: "wicz-catalogos",
+      storageBucket: "wicz-catalogos.firebasestorage.app",
+      messagingSenderId: "700096451196",
+      appId: "1:700096451196:web:df3a1702fc62a371442ff9",
+      measurementId: "G-PR53M4QSD6"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const CentersCol = db.collection("cat_esteticas");
+    const BookingsCol = db.collection("cat_turnos_estetica");
+    const ClientsCol = db.collection("cat_clientas_estetica");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const CENTER_SLUG = (urlParams.get("local") || urlParams.get("centro") || "lumiere-estetica")
+      .trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "lumiere-estetica";
+
+    const LOCAL_CACHE_KEY = `lumiere_estetica_cache_${CENTER_SLUG}`;
+
+    function saveLocalCenterCache() {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+          centerConfig: state.centerConfig,
+          treatments: state.treatments,
+          specialists: state.specialists,
+          bookings: state.bookings,
+          surveys: state.surveys
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocalCenterCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const $ = id => document.getElementById(id);
+
+    const DEFAULT_TREATMENTS = [
+      { id: "trt-1", name: "Limpieza Facial Profunda + Hidratación", category: "FACIAL", price: 18500, duration: "50 min" },
+      { id: "trt-2", name: "Dermaplaning + Máscara de Colágeno", category: "FACIAL", price: 21000, duration: "45 min" },
+      { id: "trt-3", name: "Masaje Descontracturante & Relajante", category: "CORPORAL", price: 19000, duration: "50 min" },
+      { id: "trt-4", name: "Drenaje Linfático + Presoterapia", category: "CORPORAL", price: 22500, duration: "60 min" },
+      { id: "trt-5", name: "Kapping Gel + Esmaltado Semipermanente", category: "UÑAS & MIRADA", price: 15000, duration: "60 min" },
+      { id: "trt-6", name: "Lifting de Pestañas + Perfilado de Cejas", category: "UÑAS & MIRADA", price: 16500, duration: "50 min" },
+      { id: "trt-7", name: "Depilación Láser Soprano (Pack 3 Zonas)", category: "DEPILACIÓN LÁSER", price: 24000, duration: "30 min" }
+    ];
+
+    const DEFAULT_SPECIALISTS = [
+      { id: "spc-1", name: "LIC. VALERIA GÓMEZ (COSMIATRA)", area: "FACIAL", hours: "Mar a Sáb • 09:30 a 18:00", interval: 45 },
+      { id: "spc-2", name: "SOFÍA PERALTA (ESTETICISTA CORP.)", area: "CORPORAL", hours: "Lun a Vie • 10:00 a 19:00", interval: 60 },
+      { id: "spc-3", name: "MARTINA RUIZ (NAILS & LASHES)", area: "UÑAS & MIRADA", hours: "Mar a Sáb • 10:00 a 19:00", interval: 60 },
+      { id: "spc-4", name: "CAMILA SOSA (OPERADORA LÁSER)", area: "DEPILACIÓN LÁSER", hours: "Mié y Sáb • 09:00 a 17:00", interval: 30 }
+    ];
+
+    let state = {
+      centerSlug: CENTER_SLUG,
+      currentAdminUser: null,
+      isAdmin: false,
+      loggedClient: null,
+      centerConfig: {
+        centerName: "LUMIÈRE ESTÉTICA & SPA",
+        address: "✨ Av. Libertador 850 • Facial, Corporal, Uñas, Pestañas & Depilación Láser",
+        phones: "(011) 4488-9020",
+        whatsapp: "5491168674058",
+        ownerEmail: ""
+      },
+      treatments: [...DEFAULT_TREATMENTS],
+      specialists: [...DEFAULT_SPECIALISTS],
+      bookings: [],
+      surveys: [],
+      selectedSlotObj: null
+    };
+
+    function formatMoney(v) {
+      return "$" + Math.round(v || 0).toLocaleString("es-AR");
+    }
+
+    function showToast(msg) {
+      const box = $("toastBox");
+      box.innerHTML = `<div class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-pink-400/50 whitespace-nowrap">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ""; }, 2800);
+    }
+
+    function canEditCenter() {
+      if (!state.currentAdminUser) return false;
+      const uEm = (state.currentAdminUser.email || "").toLowerCase();
+      const oEm = (state.centerConfig.ownerEmail || "").toLowerCase();
+      if (!oEm) return true;
+      return uEm === oEm;
+    }
+
+    async function loadCenterData() {
+      const localCached = loadLocalCenterCache();
+      if (localCached) {
+        if (localCached.centerConfig) state.centerConfig = { ...state.centerConfig, ...localCached.centerConfig };
+        if (Array.isArray(localCached.treatments) && localCached.treatments.length) state.treatments = localCached.treatments;
+        if (Array.isArray(localCached.specialists) && localCached.specialists.length) state.specialists = localCached.specialists;
+        if (Array.isArray(localCached.bookings)) state.bookings = localCached.bookings;
+        if (Array.isArray(localCached.surveys)) state.surveys = localCached.surveys;
+      }
+
+      try {
+        const [metaSnap, bookSnap] = await Promise.all([
+          CentersCol.doc(state.centerSlug).get(),
+          BookingsCol.where("centerSlug", "==", state.centerSlug).get()
+        ]);
+
+        if (metaSnap.exists) {
+          const d = metaSnap.data();
+          if (d.centerConfig) state.centerConfig = { ...state.centerConfig, ...d.centerConfig };
+          if (Array.isArray(d.treatments) && d.treatments.length) state.treatments = d.treatments;
+          if (Array.isArray(d.specialists) && d.specialists.length) state.specialists = d.specialists;
+          if (Array.isArray(d.surveys)) state.surveys = d.surveys;
+          if (Array.isArray(d.bookingsMirror) && d.bookingsMirror.length && bookSnap.empty) {
+            state.bookings = d.bookingsMirror;
+          }
+        } else if (state.centerSlug !== "lumiere-estetica") {
+          state.centerConfig.centerName = state.centerSlug.replace(/[-_]/g, " ").toUpperCase();
+        }
+
+        if (!bookSnap.empty) {
+          const loadedBookings = [];
+          bookSnap.forEach(doc => loadedBookings.push({ id: doc.id, ...doc.data() }));
+          state.bookings = loadedBookings;
+        }
+      } catch (e) {}
+
+      saveLocalCenterCache();
+      applyCenterHeaderUI();
+      renderPublicTreatmentsPreview();
+      populateTreatmentAndSpecialistSelectors();
+      renderAdminPanels();
+    }
+
+    async function saveCenterMeta() {
+      saveLocalCenterCache();
+      if (!state.currentAdminUser || !canEditCenter()) return false;
+      if (!state.centerConfig.ownerEmail) {
+        state.centerConfig.ownerEmail = (state.currentAdminUser.email || "").toLowerCase();
+      }
+      await CentersCol.doc(state.centerSlug).set({
+        slug: state.centerSlug,
+        centerConfig: state.centerConfig,
+        treatments: state.treatments,
+        specialists: state.specialists,
+        surveys: state.surveys,
+        bookingsMirror: state.bookings,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      return true;
+    }
+
+    function applyCenterHeaderUI() {
+      document.title = `${state.centerConfig.centerName} ✨ • Turnos Online`;
+      $("lblCenterName").textContent = state.centerConfig.centerName;
+      $("lblCenterAddress").textContent = state.centerConfig.address;
+      $("lblHeroPhones").textContent = `☎️ Turnos y Consultas: ${state.centerConfig.phones}`;
+    }
+
+    function renderPublicTreatmentsPreview() {
+      $("publicTreatmentsPreview").innerHTML = state.treatments.slice(0, 6).map(t => `
+        <div class="p-3 rounded-2xl bg-pink-50/50 border border-pink-100 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[9px] font-black uppercase text-pink-700 block">${t.category} • ${t.duration}</span>
+            <strong class="text-slate-900 font-bold block truncate">${t.name}</strong>
+          </div>
+          <span class="font-mono font-black text-pink-800 shrink-0">${formatMoney(t.price)}</span>
+        </div>
+      `).join("");
+    }
+
+    function switchMainView(viewName) {
+      ["viewPublicHome", "viewClientAuth", "viewClientPortal", "viewAdminReception"].forEach(id => {
+        $(id).classList.add("hidden");
+      });
+      $(viewName).classList.remove("hidden");
+    }
+
+    $("btnHeroStartTurnos").addEventListener("click", () => {
+      if (state.loggedClient) switchMainView("viewClientPortal");
+      else switchMainView("viewClientAuth");
+    });
+    $("btnBackFromClientAuth").addEventListener("click", () => switchMainView("viewPublicHome"));
+    $("btnPublicInfoGuide").addEventListener("click", () => {
+      if (state.loggedClient) { switchMainView("viewClientPortal"); selectClientSubTab("info"); }
+      else { switchMainView("viewClientAuth"); showToast("Ingresá con tu DNI o celular para ver la guía"); }
+    });
+    $("btnPublicTreatments").addEventListener("click", () => {
+      if (state.loggedClient) { switchMainView("viewClientPortal"); selectClientSubTab("book"); }
+      else switchMainView("viewClientAuth");
+    });
+
+    /* ==================== CLIENTAS ==================== */
+    $("tabClientLogin").addEventListener("click", () => {
+      $("tabClientLogin").className = "py-2 rounded-xl bg-white text-pink-800 shadow-xs";
+      $("tabClientRegister").className = "py-2 rounded-xl text-slate-500";
+      $("formClientLogin").classList.remove("hidden");
+      $("formClientRegister").classList.add("hidden");
+    });
+    $("tabClientRegister").addEventListener("click", () => {
+      $("tabClientRegister").className = "py-2 rounded-xl bg-white text-pink-800 shadow-xs";
+      $("tabClientLogin").className = "py-2 rounded-xl text-slate-500";
+      $("formClientRegister").classList.remove("hidden");
+      $("formClientLogin").classList.add("hidden");
+    });
+
+    $("btnSubmitClientRegister").addEventListener("click", async () => {
+      const name = $("inCliRegName").value.trim().toUpperCase();
+      const cliId = $("inCliRegId").value.replace(/\D/g, "");
+      const pass = $("inCliRegPass").value.trim();
+      const phone = $("inCliRegPhone").value.trim() || cliId;
+      const notes = $("inCliRegNotes").value.trim() || "Sin observaciones";
+      const errEl = $("lblCliRegErr");
+      errEl.textContent = "";
+
+      if (!name || cliId.length < 6 || pass.length < 4) {
+        errEl.textContent = "Completá Nombre, DNI/Celular válido y contraseña (mín. 4 caracteres).";
+        return;
+      }
+      const docId = `${state.centerSlug}_${cliId}`;
+      const localCliKey = `lumiere_cli_${docId}`;
+      const cliObj = { centerSlug: state.centerSlug, name, cliId, pass, phone, notes };
+      try {
+        const existing = await ClientsCol.doc(docId).get().catch(() => null);
+        if (existing && existing.exists) { errEl.textContent = "Ese DNI/Celular ya está registrado."; return; }
+        await ClientsCol.doc(docId).set({ ...cliObj, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      } catch (e) {}
+      localStorage.setItem(localCliKey, JSON.stringify(cliObj));
+      state.loggedClient = cliObj;
+      enterLoggedClientPortal();
+      showToast("✨ ¡Ficha creada! Ya podés reservar tu sesión");
+    });
+
+    $("btnSubmitClientLogin").addEventListener("click", async () => {
+      const cliId = $("inCliLoginId").value.replace(/\D/g, "");
+      const pass = $("inCliLoginPass").value.trim();
+      const errEl = $("lblCliLoginErr");
+      errEl.textContent = "";
+      if (!cliId || !pass) { errEl.textContent = "Ingresá tu DNI/Celular y contraseña."; return; }
+      const docId = `${state.centerSlug}_${cliId}`;
+      const localCliKey = `lumiere_cli_${docId}`;
+      try {
+        const snap = await ClientsCol.doc(docId).get().catch(() => null);
+        if (snap && snap.exists) {
+          if (snap.data().pass !== pass) { errEl.textContent = "Datos incorrectos."; return; }
+          state.loggedClient = snap.data(); enterLoggedClientPortal(); return;
+        }
+        const localRaw = localStorage.getItem(localCliKey);
+        const localCli = localRaw ? JSON.parse(localRaw) : null;
+        if (!localCli || localCli.pass !== pass) { errEl.textContent = "DNI/Celular o contraseña incorrectos."; return; }
+        state.loggedClient = localCli; enterLoggedClientPortal();
+      } catch (e) { errEl.textContent = "Error al ingresar."; }
+    });
+
+    function enterLoggedClientPortal() {
+      const c = state.loggedClient;
+      $("lblLoggedClientName").textContent = c.name;
+      $("lblLoggedClientMeta").textContent = `Usuario: ${c.cliId} • Nota: ${c.notes}`;
+      switchMainView("viewClientPortal");
+      selectClientSubTab("book");
+      refreshClientBookingsUI();
+    }
+
+    $("btnClientLogout").addEventListener("click", () => {
+      state.loggedClient = null;
+      switchMainView("viewPublicHome");
+      showToast("Sesión cerrada");
+    });
+
+    function selectClientSubTab(tabName) {
+      ["info", "book", "assigned", "cancel"].forEach(t => $(`panelCli-${t}`).classList.toggle("hidden", t !== tabName));
+      document.querySelectorAll(".btnClientTab").forEach(btn => {
+        const active = btn.dataset.ctab === tabName;
+        btn.classList.toggle("border-pink-500", active);
+        btn.classList.toggle("bg-pink-50/40", active);
+        btn.classList.toggle("border-transparent", !active);
+      });
+      if (tabName === "book") renderFreeSlotsGrid();
+      if (tabName === "assigned" || tabName === "cancel") refreshClientBookingsUI();
+    }
+
+    document.querySelectorAll(".btnClientTab").forEach(btn => btn.addEventListener("click", () => selectClientSubTab(btn.dataset.ctab)));
+
+    function populateTreatmentAndSpecialistSelectors() {
+      $("selBookTreatment").innerHTML = state.treatments.map(t => `<option value="${t.id}">${t.name} (${formatMoney(t.price)} • ${t.duration})</option>`).join("");
+      updateSpecialistsByTreatment();
+    }
+
+    function updateSpecialistsByTreatment() {
+      const trtId = $("selBookTreatment").value;
+      const trt = state.treatments.find(t => t.id === trtId) || state.treatments[0];
+      if (!trt) return;
+      $("lblSelectedServicePrice").textContent = formatMoney(trt.price);
+      const matchingSpecs = state.specialists.filter(s => s.area === trt.category || s.area === "TODAS");
+      const listToUse = matchingSpecs.length ? matchingSpecs : state.specialists;
+      $("selBookSpecialist").innerHTML = `<option value="ANY">Cualquier especialista disponible (${listToUse.length})</option>` +
+        listToUse.map(s => `<option value="${s.id}">${s.name} (${s.hours})</option>`).join("");
+      renderFreeSlotsGrid();
+    }
+
+    $("selBookTreatment").addEventListener("change", updateSpecialistsByTreatment);
+    $("selBookSpecialist").addEventListener("change", renderFreeSlotsGrid);
+    $("inFilterFromDate").addEventListener("change", renderFreeSlotsGrid);
+
+    function formatSpanishDateLabel(isoDate) {
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ["Dom.", "Lun.", "Mar.", "Mié.", "Jue.", "Vie.", "Sáb."];
+      const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+      return `${days[dt.getDay()]} ${d} de ${months[m - 1]} ${y}`;
+    }
+
+    function renderFreeSlotsGrid() {
+      const trtId = $("selBookTreatment").value;
+      const trt = state.treatments.find(t => t.id === trtId) || state.treatments[0];
+      if (!trt) return;
+      const chosenSpecId = $("selBookSpecialist").value;
+      const startIso = $("inFilterFromDate").value || new Date().toISOString().slice(0, 10);
+      const matchingSpecs = state.specialists.filter(s => s.area === trt.category || s.area === "TODAS");
+      const baseSpecs = matchingSpecs.length ? matchingSpecs : state.specialists;
+      const candidateSpecs = chosenSpecId === "ANY" ? baseSpecs : state.specialists.filter(s => s.id === chosenSpecId);
+      $("lblSelectedSpecBanner").textContent = chosenSpecId === "ANY" ? `Equipo ${trt.category}` : (candidateSpecs[0]?.name || "");
+
+      const slots = [];
+      const [sy, sm, sd] = startIso.split("-").map(Number);
+      const baseDate = new Date(sy, sm - 1, sd);
+      for (let dayOffset = 0; dayOffset < 10; dayOffset++) {
+        const cur = new Date(baseDate); cur.setDate(baseDate.getDate() + dayOffset);
+        if (cur.getDay() === 0) continue;
+        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
+        candidateSpecs.forEach(spc => {
+          const interval = parseInt(spc.interval) || 45;
+          for (let mins = 10 * 60; mins <= 17 * 60; mins += interval) {
+            const timeStr = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+            const alreadyTaken = state.bookings.some(b => b.specialistId === spc.id && b.date === iso && b.time === timeStr && b.status === "active");
+            if (!alreadyTaken && slots.length < 24) {
+              slots.push({ specialistId: spc.id, specialistName: spc.name, treatmentName: trt.name, treatmentPrice: trt.price, category: trt.category, date: iso, dateLabel: formatSpanishDateLabel(iso), time: timeStr });
+            }
+          }
+        });
+      }
+
+      state.selectedSlotObj = null;
+      $("confirmSlotBar").classList.add("hidden");
+      const container = $("freeSlotsContainer");
+      if (!slots.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-400">No hay turnos libres a partir de esa fecha.</div>`;
+        return;
+      }
+
+      container.innerHTML = slots.map((sl, idx) => `
+        <button type="button" data-idx="${idx}" class="btnPickFreeSlot p-3 rounded-2xl border-2 border-slate-200 bg-pink-50/30 hover:border-pink-400 text-left transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <strong class="block text-xs font-black text-slate-900 truncate">${sl.dateLabel}</strong>
+            <span class="block text-[10px] text-pink-700 font-bold truncate">${sl.specialistName}</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-white border border-pink-200 font-mono font-black text-xs text-pink-800 shrink-0">${sl.time}</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".btnPickFreeSlot").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".btnPickFreeSlot").forEach(b => { b.classList.remove("border-pink-500", "bg-pink-50"); b.classList.add("border-slate-200", "bg-pink-50/30"); });
+          btn.classList.remove("border-slate-200", "bg-pink-50/30"); btn.classList.add("border-pink-500", "bg-pink-50");
+          const chosen = slots[parseInt(btn.dataset.idx)];
+          state.selectedSlotObj = chosen;
+          $("lblChosenSlotSummary").textContent = `${chosen.dateLabel} • ${chosen.time} hs • ${chosen.treatmentName}`;
+          $("confirmSlotBar").classList.remove("hidden");
+        });
+      });
+    }
+
+    $("btnFinalizeBooking").addEventListener("click", async () => {
+      if (!state.loggedClient || !state.selectedSlotObj) return;
+      const myActiveTurns = state.bookings.filter(b => b.clientId === state.loggedClient.cliId && b.status === "active");
+      if (myActiveTurns.length >= 3) { showToast("⚠️ Ya tenés 3 sesiones vigentes agendadas."); return; }
+
+      const sl = state.selectedSlotObj;
+      const newBooking = {
+        id: `est-${Date.now()}`, centerSlug: state.centerSlug,
+        clientId: state.loggedClient.cliId, clientName: state.loggedClient.name, clientPhone: state.loggedClient.phone || "",
+        specialistId: sl.specialistId, specialistName: sl.specialistName,
+        treatmentName: sl.treatmentName, treatmentPrice: sl.treatmentPrice, category: sl.category,
+        date: sl.date, dateLabel: sl.dateLabel, time: sl.time, status: "active", createdAtMs: Date.now()
+      };
+      state.bookings.unshift(newBooking);
+      saveLocalCenterCache();
+      try {
+        await BookingsCol.doc(newBooking.id).set(newBooking);
+        if (state.isAdmin) await saveCenterMeta();
+      } catch (e) {}
+      refreshClientBookingsUI(); renderAdminPanels(); selectClientSubTab("assigned");
+      showToast("✨ ¡Tu sesión estética quedó confirmada!");
+    });
+
+    function refreshClientBookingsUI() {
+      if (!state.loggedClient) return;
+      const mine = state.bookings.filter(b => b.clientId === state.loggedClient.cliId && b.status === "active");
+      $("lblBadgeAssignedCount").textContent = `${mine.length} vigente(s)`;
+      const assignedEl = $("clientAssignedList"), cancelEl = $("clientCancelList");
+      if (!mine.length) {
+        assignedEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No tenés sesiones reservadas.</p>`;
+        cancelEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No hay sesiones vigentes para cancelar.</p>`;
+        return;
+      }
+      assignedEl.innerHTML = mine.map(t => `
+        <div class="p-3.5 rounded-2xl bg-pink-50/70 border border-pink-200 flex items-center justify-between gap-3 flex-wrap text-xs">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-pink-600 text-white font-black text-[9px] uppercase">${t.category} • ${formatMoney(t.treatmentPrice)}</span>
+            <strong class="block text-sm font-black text-slate-900 mt-1">${t.treatmentName}</strong>
+            <span class="block text-slate-700 font-mono font-bold mt-0.5">📅 ${t.dateLabel} • ⏰ ${t.time} hs (${t.specialistName})</span>
+          </div>
+          <button data-id="${t.id}" class="btnShareTurnWa touch-btn px-3.5 h-9 rounded-xl bg-emerald-600 text-white font-bold text-xs"><i class="fa-brands fa-whatsapp mr-1.5"></i> Comprobante</button>
+        </div>
+      `).join("");
+      cancelEl.innerHTML = mine.map(t => `
+        <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200 flex items-center justify-between gap-3 flex-wrap text-xs">
+          <div>
+            <strong class="block text-sm font-black text-slate-900">${t.treatmentName}</strong>
+            <span class="block text-slate-700 font-mono">📅 ${t.dateLabel} • ⏰ ${t.time} hs (${t.specialistName})</span>
+          </div>
+          <button data-id="${t.id}" class="btnCancelThisTurn touch-btn px-3.5 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs">🗑️ Cancelar Sesión</button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".btnShareTurnWa").forEach(btn => btn.addEventListener("click", () => {
+        const t = mine.find(x => x.id === btn.dataset.id); if (!t) return;
+        const msg = `✨ *COMPROBANTE • ${state.centerConfig.centerName}*\n\n💖 Clienta: ${t.clientName}\n💆‍♀️ Tratamiento: ${t.treatmentName} (${formatMoney(t.treatmentPrice)})\n👩‍💼 Especialista: ${t.specialistName}\n📅 Fecha: ${t.dateLabel}\n⏰ Horario: ${t.time} hs`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      }));
+
+      document.querySelectorAll(".btnCancelThisTurn").forEach(btn => btn.addEventListener("click", async () => {
+        const id = btn.dataset.id;
+        const target = state.bookings.find(x => x.id === id);
+        if (target) target.status = "cancelled";
+        saveLocalCenterCache(); refreshClientBookingsUI(); renderAdminPanels();
+        showToast("✅ Sesión cancelada y horario liberado");
+        try { await BookingsCol.doc(id).update({ status: "cancelled" }); if (state.isAdmin) await saveCenterMeta(); } catch (e) {}
+      }));
+    }
+
+    /* ==================== ENCUESTA ==================== */
+    $("btnOpenSurveyModal").addEventListener("click", () => { $("modalSurvey").classList.remove("hidden"); $("modalSurvey").classList.add("flex"); });
+    $("btnCloseSurvey").addEventListener("click", () => $("modalSurvey").classList.add("hidden"));
+    $("btnSubmitSurvey").addEventListener("click", async () => {
+      state.surveys.unshift({ score: $("inSurveyScore").value, name: $("inSurveyName").value.trim() || "Clienta Anónima", comment: $("inSurveyComment").value.trim(), date: new Date().toLocaleDateString("es-AR") });
+      saveLocalCenterCache();
+      try { await CentersCol.doc(state.centerSlug).set({ surveys: state.surveys }, { merge: true }); } catch (e) {}
+      $("modalSurvey").classList.add("hidden"); $("inSurveyComment").value = ""; renderAdminPanels();
+      showToast("💖 ¡Gracias por compartir tu experiencia!");
+    });
+
+    /* ==================== PANEL RECEPCIÓN CON GOOGLE AUTH ==================== */
+    function updateAdminReceptionUI() {
+      const isEd = state.isAdmin && state.currentAdminUser;
+      $("lblToggleAdmin").textContent = isEd ? "Salir Recepción" : "Entrar con Google";
+      $("iconToggleAdmin").className = isEd ? "fa-solid fa-right-from-bracket mr-1.5 text-xs text-rose-400" : "fa-brands fa-google mr-1.5 text-xs text-amber-300";
+      $("badgeMode").textContent = isEd ? "RECEPCIÓN ACTIVA" : "TURNOS ONLINE 24 HS";
+      $("btnOpenCenterCfg").classList.toggle("hidden", !isEd);
+      if (isEd) {
+        $("publicFooterDock").classList.add("hidden");
+        $("adminFooterDock").classList.remove("hidden"); $("adminFooterDock").classList.add("flex");
+        switchMainView("viewAdminReception"); renderAdminPanels();
+      } else {
+        $("adminFooterDock").classList.add("hidden");
+        $("publicFooterDock").classList.remove("hidden");
+      }
+    }
+
+    auth.onAuthStateChanged(async user => {
+      state.currentAdminUser = user || null;
+      state.isAdmin = Boolean(user && canEditCenter());
+      updateAdminReceptionUI();
+      if (state.isAdmin && state.bookings.length > 0) await saveCenterMeta().catch(() => {});
+    });
+
+    $("btnToggleAdmin").addEventListener("click", async () => {
+      if (state.currentAdminUser) {
+        await auth.signOut(); state.currentAdminUser = null; state.isAdmin = false;
+        updateAdminReceptionUI(); switchMainView("viewPublicHome"); showToast("Sesión cerrada");
+      } else {
+        $("lblAdminAuthErr").textContent = "";
+        $("modalAdminAuth").classList.remove("hidden"); $("modalAdminAuth").classList.add("flex");
+      }
+    });
+
+    $("btnCancelAdminAuth").addEventListener("click", () => $("modalAdminAuth").classList.add("hidden"));
+
+    $("btnConfirmGoogleAuth").addEventListener("click", async () => {
+      const errEl = $("lblAdminAuthErr");
+      errEl.textContent = "";
+      try {
+        const cred = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        state.currentAdminUser = cred.user;
+        if (!canEditCenter()) {
+          await auth.signOut(); state.currentAdminUser = null;
+          errEl.textContent = "Este centro de estética pertenece a otra cuenta."; return;
+        }
+        $("modalAdminAuth").classList.add("hidden"); state.isAdmin = true;
+        updateAdminReceptionUI(); await saveCenterMeta().catch(() => {});
+        showToast("☁️ Panel de estética conectado");
+      } catch (e) {
+        errEl.textContent = "No se pudo iniciar sesión con Google.";
+      }
+    });
+
+    document.querySelectorAll(".btnAdminTab").forEach(btn => btn.addEventListener("click", () => {
+      const tab = btn.dataset.atab;
+      ["agenda", "treatments", "specialists", "surveys"].forEach(t => $(`adminTab-${t}`).classList.toggle("hidden", t !== tab));
+      document.querySelectorAll(".btnAdminTab").forEach(b => {
+        b.className = b.dataset.atab === tab
+          ? "btnAdminTab touch-btn px-4 h-9 rounded-full rose-gold-gradient text-white font-black"
+          : "btnAdminTab touch-btn px-4 h-9 rounded-full bg-white text-slate-700 border border-slate-200 font-bold";
+      });
+    }));
+
+    function renderAdminPanels() {
+      const activeBookings = state.bookings.filter(b => b.status === "active");
+      $("kpiTotalBookings").textContent = activeBookings.length;
+      $("kpiTotalSpecialists").textContent = state.specialists.length;
+      $("kpiTotalTreatments").textContent = state.treatments.length;
+      $("kpiTotalSurveys").textContent = state.surveys.length;
+
+      $("adminBookingsList").innerHTML = activeBookings.length
+        ? activeBookings.map(b => `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <span class="font-mono font-bold text-pink-800">${b.dateLabel} • ${b.time} hs</span>
+              <strong class="block text-slate-900">${b.clientName} (Tel/ID: ${b.clientId})</strong>
+              <span class="text-slate-700 font-bold">${b.treatmentName} (${formatMoney(b.treatmentPrice)}) — ${b.specialistName}</span>
+            </div>
+            <button data-id="${b.id}" class="btnAdminCancelTurn px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Cancelar</button>
+          </div>
+        `).join("")
+        : `<p class="text-slate-400 py-4 text-center">No hay sesiones agendadas todavía.</p>`;
+
+      document.querySelectorAll(".btnAdminCancelTurn").forEach(btn => btn.addEventListener("click", async () => {
+        const id = btn.dataset.id;
+        const target = state.bookings.find(x => x.id === id);
+        if (target) target.status = "cancelled";
+        saveLocalCenterCache(); renderAdminPanels(); showToast("✅ Sesión cancelada");
+        try { await BookingsCol.doc(id).update({ status: "cancelled" }); await saveCenterMeta(); } catch (e) {}
+      }));
+
+      $("adminTreatmentsList").innerHTML = state.treatments.map(t => `
+        <div class="p-3 rounded-2xl bg-pink-50/60 border border-pink-200 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[9px] font-black uppercase text-pink-700">${t.category} • ${t.duration}</span>
+            <strong class="block text-slate-900">${t.name}</strong>
+            <span class="font-mono font-black text-pink-800">${formatMoney(t.price)}</span>
+          </div>
+          <button data-id="${t.id}" class="btnDelTreatment text-rose-500 font-bold px-2">🗑️</button>
+        </div>
+      `).join("");
+      document.querySelectorAll(".btnDelTreatment").forEach(btn => btn.addEventListener("click", async () => {
+        state.treatments = state.treatments.filter(x => x.id !== btn.dataset.id);
+        await saveCenterMeta(); renderPublicTreatmentsPreview(); populateTreatmentAndSpecialistSelectors(); renderAdminPanels();
+      }));
+
+      $("adminSpecialistsList").innerHTML = state.specialists.map(s => `
+        <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[9px] font-black uppercase text-amber-800">${s.area}</span>
+            <strong class="block text-slate-900">${s.name}</strong>
+            <span class="text-[11px] text-slate-500">${s.hours} (${s.interval} min)</span>
+          </div>
+          <button data-id="${s.id}" class="btnDelSpecialist text-rose-500 font-bold px-2">🗑️</button>
+        </div>
+      `).join("");
+      document.querySelectorAll(".btnDelSpecialist").forEach(btn => btn.addEventListener("click", async () => {
+        state.specialists = state.specialists.filter(x => x.id !== btn.dataset.id);
+        await saveCenterMeta(); populateTreatmentAndSpecialistSelectors(); renderAdminPanels();
+      }));
+
+      $("adminSurveysList").innerHTML = state.surveys.length
+        ? state.surveys.map(s => `
+          <div class="p-3 rounded-2xl bg-purple-50/70 border border-purple-200">
+            <div class="flex justify-between font-bold"><span>${s.name} (${s.score}/5 ⭐)</span><span class="text-slate-400 font-mono">${s.date}</span></div>
+            <p class="text-slate-700 mt-1">${s.comment || "Sin comentario."}</p>
+          </div>
+        `).join("")
+        : `<p class="text-slate-400 py-4 text-center">Aún no se recibieron opiniones.</p>`;
+    }
+
+    $("btnAdminAddTreatment").addEventListener("click", () => { $("modalAddTreatment").classList.remove("hidden"); $("modalAddTreatment").classList.add("flex"); });
+    $("btnCloseAddTreatment").addEventListener("click", () => $("modalAddTreatment").classList.add("hidden"));
+    $("btnSaveNewTreatment").addEventListener("click", async () => {
+      const name = $("inTrtName").value.trim(); if (!name) return;
+      state.treatments.push({ id: `trt-${Date.now()}`, name, category: $("inTrtCat").value, price: parseFloat($("inTrtPrice").value) || 15000, duration: $("inTrtDuration").value.trim() || "45 min" });
+      await saveCenterMeta(); renderPublicTreatmentsPreview(); populateTreatmentAndSpecialistSelectors(); renderAdminPanels();
+      $("modalAddTreatment").classList.add("hidden"); showToast("☁️ Tratamiento guardado");
+    });
+
+    $("btnAdminAddSpecialist").addEventListener("click", () => { $("modalAddSpecialist").classList.remove("hidden"); $("modalAddSpecialist").classList.add("flex"); });
+    $("btnCloseAddSpecialist").addEventListener("click", () => $("modalAddSpecialist").classList.add("hidden"));
+    $("btnSaveNewSpecialist").addEventListener("click", async () => {
+      const name = $("inSpecName").value.trim().toUpperCase(); if (!name) return;
+      state.specialists.push({ id: `spc-${Date.now()}`, name, area: $("inSpecArea").value, hours: $("inSpecHours").value.trim() || "Mar a Sáb • 09:30 a 18:30", interval: parseInt($("inSpecInterval").value) || 45 });
+      await saveCenterMeta(); populateTreatmentAndSpecialistSelectors(); renderAdminPanels();
+      $("modalAddSpecialist").classList.add("hidden"); showToast("☁️ Especialista guardada");
+    });
+
+    $("btnAdminNewManualBooking").addEventListener("click", () => {
+      state.loggedClient = { cliId: "WHATSAPP", name: "CLIENTA WHATSAPP / MOSTRADOR", phone: "", notes: "Turno cargado desde recepción" };
+      enterLoggedClientPortal();
+    });
+
+    $("btnOpenCenterCfg").addEventListener("click", () => {
+      $("inCfgCenterName").value = state.centerConfig.centerName;
+      $("inCfgCenterAddr").value = state.centerConfig.address;
+      $("inCfgCenterPhones").value = state.centerConfig.phones;
+      $("inCfgCenterWa").value = state.centerConfig.whatsapp;
+      $("modalCenterCfg").classList.remove("hidden"); $("modalCenterCfg").classList.add("flex");
+    });
+    $("btnCloseCenterCfg").addEventListener("click", () => $("modalCenterCfg").classList.add("hidden"));
+    $("btnSaveCenterCfg").addEventListener("click", async () => {
+      state.centerConfig.centerName = $("inCfgCenterName").value.trim() || "LUMIÈRE ESTÉTICA & SPA";
+      state.centerConfig.address = $("inCfgCenterAddr").value.trim();
+      state.centerConfig.phones = $("inCfgCenterPhones").value.trim();
+      state.centerConfig.whatsapp = $("inCfgCenterWa").value.trim() || "5491168674058";
+      await saveCenterMeta(); applyCenterHeaderUI();
+      $("modalCenterCfg").classList.add("hidden"); showToast("☁️ Configuración guardada");
+    });
+
+    $("btnCopyCenterLink").addEventListener("click", () => {
+      const link = `${window.location.origin}${window.location.pathname}?local=${encodeURIComponent(state.centerSlug)}`;
+      navigator.clipboard?.writeText(link);
+      showToast("🔗 Enlace de turnos copiado");
+    });
+
+    $("btnFooterWhatsApp").addEventListener("click", () => {
+      const wa = (state.centerConfig.whatsapp || "5491168674058").replace(/\D/g, "");
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`✨ ¡Hola ${state.centerConfig.centerName}! Quisiera consultar por un turno y tratamientos.`)}`, "_blank");
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      $("inFilterFromDate").value = new Date().toISOString().slice(0, 10);
+      loadCenterData();
+    });
+  </script>
+</body>
+</html>

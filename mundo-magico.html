@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mundo Mágico Eventos 🎈🎂 • Salón de Fiestas Infantiles & Presupuesto Online</title>
+
+  <!-- Firebase SDKs (Compat 10.12.2) conectados a wicz-catalogos -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS & Canvas Confetti -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: auto !important;
+      -webkit-user-select: auto !important;
+    }
+
+    body {
+      background-color: #fffbeb;
+      color: #1e1b4b;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: max(0.35rem, var(--sat));
+      padding-bottom: max(5.5rem, var(--sab));
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(251, 191, 36, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 90% 8%, rgba(236, 72, 153, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.18) 0%, transparent 50%);
+    }
+
+    .font-party {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    .party-gradient {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #3b82f6 100%);
+    }
+
+    .sunny-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+    }
+
+    .touch-btn {
+      min-height: 40px;
+      min-width: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .touch-btn:active { transform: scale(0.95); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #heroPartyCanvas {
+      touch-action: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col justify-between max-w-2xl md:max-w-6xl lg:max-w-7xl mx-auto min-h-[100dvh] px-2.5 md:px-6 relative">
+
+  <!-- CABECERA DEL SALÓN -->
+  <header class="bg-white/95 backdrop-blur-md border-2 border-amber-200 shadow-sm rounded-3xl p-2.5 md:px-5 flex items-center justify-between gap-2 flex-shrink-0 z-30 mb-3">
+    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+      <div id="lblVenueIcon" class="w-10 h-10 rounded-2xl party-gradient flex items-center justify-center text-white font-black text-xl shadow-md flex-shrink-0">
+        🎈
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h1 id="lblVenueName" class="font-party font-bold text-xs sm:text-base md:text-lg text-indigo-950 truncate">
+            MUNDO MÁGICO EVENTOS
+          </h1>
+          <span id="badgeMode" class="hidden sm:inline-block text-[9px] px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 border border-pink-200 font-mono font-bold uppercase">
+            COTIZADOR
+          </span>
+        </div>
+        <p id="lblVenueSub" class="text-[10px] md:text-xs text-slate-600 font-medium truncate mt-0.5">
+          🎂 Cumples Infantiles, Bautismos & Matinés
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <a href="index.html" class="touch-btn h-9 w-9 rounded-2xl bg-amber-50 hover:bg-amber-100 text-indigo-950 border border-amber-200 text-xs" title="Volver a la Vitrina">
+        <i class="fa-solid fa-house"></i>
+      </a>
+
+      <button id="btnToggleAdmin" class="touch-btn h-9 px-2.5 sm:px-3 rounded-2xl bg-indigo-950 hover:bg-indigo-900 text-amber-300 font-bold text-[11px] sm:text-xs shadow-sm whitespace-nowrap" title="Acceso Dueño del Salón con Google">
+        <i id="iconToggleAdmin" class="fa-brands fa-google mr-1 text-xs"></i>
+        <span id="lblToggleAdmin">Entrar con Google</span>
+      </button>
+
+      <button id="btnOpenVenueCfg" class="hidden touch-btn h-9 w-9 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs" title="Configurar Salón y WhatsApp">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ESCENARIO INTERACTIVO DE PORTADA -->
+  <section class="bg-white border-2 border-pink-200 rounded-3xl overflow-hidden mb-3 shadow-md">
+    <div class="party-gradient px-4 py-3.5 text-center text-white">
+      <h2 class="font-party text-lg sm:text-xl md:text-2xl font-bold leading-tight drop-shadow-sm">
+        ¡El cumple más divertido e inolvidable! 🎂✨
+      </h2>
+      <p class="text-[11px] sm:text-xs text-amber-200 font-bold mt-0.5">
+        Tocá los globos para soltar sorpresas • Armá tu presupuesto abajo
+      </p>
+    </div>
+
+    <div id="heroPartyStage" class="relative w-full h-[350px] sm:h-[390px] md:h-[430px] bg-sky-100 overflow-hidden">
+      <canvas id="heroPartyCanvas" class="block w-full h-full"></canvas>
+
+      <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2">
+        <div class="px-3 py-1 rounded-full bg-amber-100/95 border border-amber-300 text-amber-950 font-party font-bold text-xs shadow-sm flex items-center gap-1.5 pointer-events-none">
+          <span>🎁 Sorpresas:</span>
+          <span id="lblHeroPrizesCount">0</span>
+        </div>
+
+        <button id="btnHeroReleaseBalloons" type="button" class="touch-btn h-8 px-3.5 rounded-full sunny-gradient text-white font-party font-bold text-xs shadow-md flex items-center gap-1 whitespace-nowrap">
+          <span>🎉</span>
+          <span>¡Soltar Globos!</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="px-4 py-2.5 bg-white border-t border-pink-100">
+      <p id="lblVenueAddress" class="text-xs text-slate-700 font-medium text-center">
+        📍 Av. San Martín 1580, Grand Bourg • Salón climatizado, grupo electrógeno, patio blando y cocina equipada.
+      </p>
+    </div>
+  </section>
+
+  <!-- ÁREA PRINCIPAL RESPONSIVA -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 mb-3">
+    <div class="lg:col-span-7 space-y-4">
+      <section class="bg-white border-2 border-indigo-100 rounded-3xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full party-gradient text-white font-black text-xs flex items-center justify-center">1</span>
+            <h3 class="font-party text-base sm:text-lg font-bold text-indigo-950">Elegí el Combo del Cumple</h3>
+          </div>
+          <button id="btnAddCombo" class="hidden touch-btn h-8 px-3 rounded-full party-gradient text-white font-bold text-[11px]">
+            + Combo
+          </button>
+        </div>
+        <div id="combosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <section class="bg-white border-2 border-amber-100 rounded-3xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full sunny-gradient text-white font-black text-xs flex items-center justify-center">2</span>
+            <h3 class="font-party text-base sm:text-lg font-bold text-indigo-950">Sumá Opcionales (Opcional)</h3>
+          </div>
+          <button id="btnAddExtra" class="hidden touch-btn h-8 px-3 rounded-full sunny-gradient text-white font-bold text-[11px]">
+            + Opcional
+          </button>
+        </div>
+        <div id="extrasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </section>
+
+      <section class="bg-white border-2 border-sky-100 rounded-3xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-party text-base sm:text-lg font-bold text-indigo-950">📸 Conocé Nuestro Salón</h3>
+          <label id="btnUploadSalonPhoto" class="hidden touch-btn h-8 px-3 rounded-full bg-sky-600 text-white font-bold text-[11px] cursor-pointer">
+            <i class="fa-solid fa-camera mr-1"></i> Subir Foto
+            <input type="file" id="inSalonPhotoFile" accept="image/*" class="hidden">
+          </label>
+        </div>
+        <div id="salonGalleryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </section>
+    </div>
+
+    <div class="lg:col-span-5 space-y-4">
+      <section class="bg-white border-2 border-emerald-200 rounded-3xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center">3</span>
+          <h3 class="font-party text-base sm:text-lg font-bold text-indigo-950">Elegí Fecha y Turno Horario</h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Fecha del Evento:</label>
+            <input id="inEventDate" type="date" class="w-full bg-amber-50/60 border-2 border-amber-200 focus:border-pink-500 rounded-2xl px-3 py-2.5 font-mono font-bold text-indigo-950 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Franja Horaria (3 hs de fiesta):</label>
+            <div id="timeSlotsGrid" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="adminSlotControlBox" class="hidden p-2.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-rose-900">Estado de este día y turno:</span>
+          <button id="btnToggleBlockSlot" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-[11px]">
+            🔒 Marcar como Reservado
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre Mamá / Papá:</label>
+            <input id="inParentName" type="text" placeholder="Ej: Laura Gómez" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-pink-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Cumpleañero/a y Edad:</label>
+            <input id="inKidNameAge" type="text" placeholder="Ej: Mateo • 5 añitos" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-pink-500" />
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-indigo-950 text-white rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-amber-300/40 space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🎂 Resumen de tu Fiesta</span>
+          <span id="lblSummaryDateBadge" class="text-[10px] font-mono bg-white/10 px-2.5 py-0.5 rounded-full text-cyan-200">Fecha a confirmar</span>
+        </div>
+
+        <div id="summaryItemsList" class="space-y-1.5 text-xs"></div>
+
+        <div class="pt-3 border-t border-white/15 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase text-indigo-200 block">Presupuesto Total Estimado</span>
+            <span class="text-[10px] text-emerald-300 font-bold">Seña para congelar fecha: 30%</span>
+          </div>
+          <strong id="lblTotalBudget" class="text-2xl sm:text-3xl font-black font-mono text-amber-300">$0</strong>
+        </div>
+
+        <button id="btnSendQuoteWhatsApp" class="touch-btn w-full py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>Consultar Disponibilidad y Reservar</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <!-- BARRA INFERIOR FLOTANTE -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-amber-200 px-3 md:px-6 py-2 flex items-center justify-between max-w-2xl md:max-w-6xl lg:max-w-7xl mx-auto md:rounded-t-2xl md:border-x shadow-2xl">
+    <div id="clientDock" class="flex items-center justify-between w-full gap-2">
+      <div>
+        <span class="text-[10px] font-bold text-slate-500 block leading-none">Presupuesto armado:</span>
+        <strong id="dockTotalBudget" class="text-base sm:text-lg font-black font-mono text-indigo-950">$0</strong>
+      </div>
+
+      <button id="btnDockWhatsApp" class="touch-btn px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md flex items-center gap-1.5">
+        <i class="fa-brands fa-whatsapp text-base"></i>
+        <span>Enviar por WhatsApp</span>
+      </button>
+    </div>
+
+    <div id="adminDock" class="hidden items-center justify-between w-full gap-2">
+      <button id="btnCopyVenueLink" class="touch-btn flex-1 rounded-xl bg-emerald-600 text-white font-black text-xs">
+        <i class="fa-solid fa-link mr-1.5"></i> Copiar Link del Salón para Instagram / WhatsApp
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL: ACCESO DUEÑO DEL SALÓN CON GOOGLE -->
+  <div id="modalAuth" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 text-center shadow-2xl" onclick="event.stopPropagation()">
+      <div class="w-12 h-12 rounded-2xl party-gradient text-white flex items-center justify-center text-xl mx-auto shadow">
+        <i class="fa-solid fa-cake-candles"></i>
+      </div>
+      <h2 class="font-party text-lg font-bold text-indigo-950">Administrá tu Salón</h2>
+      <p class="text-[11px] text-slate-500">Iniciá sesión con tu cuenta de Google para editar combos, precios, fotos y bloquear fechas reservadas en la nube.</p>
+
+      <button id="btnConfirmGoogleAuth" type="button" class="touch-btn w-full py-3 rounded-2xl bg-indigo-950 hover:bg-indigo-900 text-white font-black text-xs shadow-lg flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-amber-300 text-sm"></i>
+        <span>Continuar con Google</span>
+      </button>
+
+      <p id="lblAuthError" class="text-[10px] font-bold text-rose-600 text-center min-h-[14px]"></p>
+
+      <button id="btnCancelAuth" type="button" class="touch-btn w-full rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR COMBO O OPCIONAL -->
+  <div id="modalNewItem" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-4 space-y-3 text-xs shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 id="lblNewItemModalTitle" class="font-black text-indigo-950 uppercase">Nuevo Combo</h3>
+        <button id="btnCloseNewItem" class="text-slate-400">✕</button>
+      </div>
+      <input type="hidden" id="inNewItemKind" value="combo">
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre:</label>
+        <input id="inItemTitle" type="text" placeholder="Ej: Combo Súper Fiesta (40 chicos)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Precio ($):</label>
+        <input id="inItemPrice" type="number" value="250000" class="w-full bg-slate-50 border border-amber-400 rounded-xl px-3 py-2 font-mono font-black text-indigo-950 outline-none">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">¿Qué incluye?</label>
+        <textarea id="inItemDesc" rows="2" placeholder="Ej: 3 hs de salón, menú infantil, animación, piñata y tarjetas digitales." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 outline-none"></textarea>
+      </div>
+      <button id="btnSaveNewItem" class="touch-btn w-full py-2.5 rounded-xl party-gradient text-white font-black">☁️ Guardar en Nube</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR SALÓN Y WHATSAPP -->
+  <div id="modalVenueCfg" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-2.5 text-xs shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 class="font-black text-indigo-950 uppercase">Datos del Salón</h3>
+        <button id="btnCloseVenueCfg" class="text-slate-400">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre del Salón:</label>
+        <input id="inCfgVenueName" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-bold">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Dirección y Características:</label>
+        <input id="inCfgVenueAddr" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">WhatsApp Reservas (ej: 54911...):</label>
+        <input id="inCfgVenueWa" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-mono font-bold">
+      </div>
+      <button id="btnSaveVenueCfg" class="touch-btn w-full py-2.5 rounded-xl party-gradient text-white font-black mt-2">
+        💾 Guardar Datos en Nube
+      </button>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1WAG9Dt9-YQtXHf-R0ZmQDhn-3oXEAMQ",
+      authDomain: "wicz-catalogos.firebaseapp.com",
+      projectId: "wicz-catalogos",
+      storageBucket: "wicz-catalogos.firebasestorage.app",
+      messagingSenderId: "700096451196",
+      appId: "1:700096451196:web:df3a1702fc62a371442ff9",
+      measurementId: "G-PR53M4QSD6"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const VenuesCol = db.collection("cat_salones");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const VENUE_SLUG = (urlParams.get("local") || urlParams.get("salon") || "mundo-magico")
+      .trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "mundo-magico";
+
+    const $ = id => document.getElementById(id);
+
+    /* ==================== ESCENARIO INTERACTIVO DE PORTADA ==================== */
+    const PENTATONIC_FREQS = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+    const BALLOON_STYLES = [
+      { fill: '#fb7185', stroke: '#be123c', shape: 'classic' },
+      { fill: '#38bdf8', stroke: '#0369a1', shape: 'heart' },
+      { fill: '#facc15', stroke: '#a16207', shape: 'star' },
+      { fill: '#4ade80', stroke: '#15803d', shape: 'classic' },
+      { fill: '#c084fc', stroke: '#6b21a8', shape: 'heart' },
+      { fill: '#fb923c', stroke: '#9a3412', shape: 'classic' }
+    ];
+    const PRIZE_TYPES = [
+      { id: 'star', fill: '#facc15', stroke: '#a16207' },
+      { id: 'heart', fill: '#f43f5e', stroke: '#9f1239' }
+    ];
+    const MEADOW_CRITTERS = [
+      { id: 'bunny', main: '#ffffff', stroke: '#db2777', nx: 0.22 },
+      { id: 'kitty', main: '#fef3c7', stroke: '#b45309', nx: 0.50 },
+      { id: 'bear',  main: '#fbbf24', stroke: '#92400e', nx: 0.78 }
+    ];
+    const CONFETTI_COLORS = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
+
+    const partyStageState = {
+      prizesCaught: 0,
+      balloons: [],
+      fallingPrizes: [],
+      critters: [],
+      confetti: [],
+      clouds: [
+        { nx: 0.18, ny: 0.22, scale: 0.85, speed: 0.008 },
+        { nx: 0.78, ny: 0.20, scale: 0.75, speed: 0.006 }
+      ],
+      prizeCursor: 0,
+      styleCursor: 0
+    };
+
+    let partyAudioCtx = null;
+    function playPartyNote(noteIdx = 0, isPop = false) {
+      try {
+        if (!partyAudioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) partyAudioCtx = new AC();
+        }
+        if (!partyAudioCtx) return;
+        if (partyAudioCtx.state === 'suspended') partyAudioCtx.resume();
+
+        const now = partyAudioCtx.currentTime;
+        const freq = PENTATONIC_FREQS[noteIdx % PENTATONIC_FREQS.length];
+        const osc = partyAudioCtx.createOscillator();
+        const gain = partyAudioCtx.createGain();
+        osc.type = isPop ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isPop ? freq * 0.7 : freq, now);
+        if (isPop) osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.12);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(partyAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } catch (e) {}
+    }
+
+    const heroCanvas = $('heroPartyCanvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    let heroW = 600, heroH = 320;
+
+    function getHeroMeadowY(x) {
+      return heroH * 0.82 + Math.sin(x * 0.016) * 5;
+    }
+
+    function resizeHeroCanvas() {
+      const box = $('heroPartyStage');
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      heroW = rect.width > 10 ? rect.width : Math.min(window.innerWidth, 1100);
+      heroH = rect.height > 10 ? rect.height : 390;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      heroCanvas.width = Math.floor(heroW * dpr);
+      heroCanvas.height = Math.floor(heroH * dpr);
+      heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      partyStageState.critters.forEach(cr => {
+        cr.x = Math.max(26, Math.min(heroW - 26, cr.x));
+        cr.y = getHeroMeadowY(cr.x) - 5;
+      });
+    }
+
+    function spawnHeroBalloon(x, y, fullScale = false) {
+      const style = BALLOON_STYLES[partyStageState.styleCursor % BALLOON_STYLES.length];
+      const prize = PRIZE_TYPES[partyStageState.prizeCursor % PRIZE_TYPES.length];
+      partyStageState.styleCursor++;
+      partyStageState.prizeCursor++;
+
+      const r = Math.max(22, Math.min(30, heroH * 0.095));
+      partyStageState.balloons.push({
+        x: Math.max(r + 12, Math.min(heroW - r - 12, x)),
+        y: Math.max(r + 45, Math.min(heroH * 0.72, y)),
+        vx: (Math.random() - 0.5) * 18,
+        vy: -(14 + Math.random() * 12),
+        r,
+        style,
+        prize,
+        bouncesLeft: 1,
+        squishAnim: 0,
+        popInScale: fullScale ? 1 : 0.25,
+        swayPhase: Math.random() * Math.PI * 2,
+        stringPhase: Math.random() * Math.PI * 2
+      });
+      if (partyStageState.balloons.length > 14) partyStageState.balloons.shift();
+    }
+
+    function spawnHeroConfetti(x, y, count = 20) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 65 + Math.random() * 135;
+        partyStageState.confetti.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 75,
+          size: 4.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 10,
+          color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          isStar: i % 3 === 0,
+          alpha: 1
+        });
+      }
+    }
+
+    function initHeroPartyStage() {
+      resizeHeroCanvas();
+      partyStageState.critters = MEADOW_CRITTERS.map((spec, idx) => {
+        const sx = spec.nx * heroW;
+        return {
+          idx, spec, x: sx, y: getHeroMeadowY(sx) - 5,
+          vx: 0, facing: idx === 2 ? -1 : 1, hopPhase: idx * 1.4, happyJump: 0
+        };
+      });
+      partyStageState.balloons = [];
+      [0.14, 0.28, 0.44, 0.58, 0.73, 0.87].forEach((nx, i) => {
+        spawnHeroBalloon(nx * heroW, heroH * (0.45 + (i % 2) * 0.16), true);
+      });
+    }
+
+    function drawStageStar(x, y, r, fill, stroke = null) {
+      heroCtx.save();
+      heroCtx.translate(x, y);
+      heroCtx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const rad = i % 2 === 0 ? r : r * 0.46;
+        if (i === 0) heroCtx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else heroCtx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      heroCtx.closePath();
+      heroCtx.fillStyle = fill;
+      heroCtx.fill();
+      if (stroke) { heroCtx.strokeStyle = stroke; heroCtx.lineWidth = 1.8; heroCtx.stroke(); }
+      heroCtx.restore();
+    }
+
+    function drawStageHeart(x, y, r, fill, stroke = null) {
+      heroCtx.save();
+      heroCtx.translate(x, y);
+      const s = r / 16;
+      heroCtx.fillStyle = fill;
+      heroCtx.beginPath();
+      heroCtx.moveTo(0, 13 * s);
+      heroCtx.bezierCurveTo(-16 * s, 2 * s, -19 * s, -13 * s, -8 * s, -15 * s);
+      heroCtx.bezierCurveTo(-2 * s, -17 * s, 0, -10 * s, 0, -8 * s);
+      heroCtx.bezierCurveTo(0, -10 * s, 2 * s, -17 * s, 8 * s, -15 * s);
+      heroCtx.bezierCurveTo(19 * s, -13 * s, 16 * s, 2 * s, 0, 13 * s);
+      heroCtx.closePath();
+      heroCtx.fill();
+      if (stroke) { heroCtx.strokeStyle = stroke; heroCtx.lineWidth = 1.8; heroCtx.stroke(); }
+      heroCtx.restore();
+    }
+
+    function drawStageKawaiiFace(x, y, s) {
+      heroCtx.save();
+      heroCtx.translate(x, y);
+      heroCtx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+      heroCtx.beginPath();
+      heroCtx.ellipse(-s * 0.36, s * 0.12, s * 0.14, s * 0.08, 0, 0, Math.PI * 2);
+      heroCtx.ellipse(s * 0.36, s * 0.12, s * 0.14, s * 0.08, 0, 0, Math.PI * 2);
+      heroCtx.fill();
+
+      heroCtx.fillStyle = '#0f172a';
+      heroCtx.beginPath();
+      heroCtx.arc(-s * 0.22, 0, s * 0.085, 0, Math.PI * 2);
+      heroCtx.arc(s * 0.22, 0, s * 0.085, 0, Math.PI * 2);
+      heroCtx.fill();
+
+      heroCtx.strokeStyle = '#0f172a';
+      heroCtx.lineWidth = 1.8;
+      heroCtx.lineCap = 'round';
+      heroCtx.beginPath();
+      heroCtx.arc(0, s * 0.08, s * 0.13, 0.15, Math.PI - 0.15);
+      heroCtx.stroke();
+      heroCtx.restore();
+    }
+
+    function stepAndRenderHeroStage(dt) {
+      const skyGrad = heroCtx.createLinearGradient(0, 0, 0, heroH);
+      skyGrad.addColorStop(0, '#bae6fd');
+      skyGrad.addColorStop(0.6, '#fce7f3');
+      skyGrad.addColorStop(1, '#fef9c3');
+      heroCtx.fillStyle = skyGrad;
+      heroCtx.fillRect(0, 0, heroW, heroH);
+
+      partyStageState.clouds.forEach(cl => {
+        cl.nx += cl.speed * dt;
+        if (cl.nx > 1.2) cl.nx = -0.2;
+        const cx = cl.nx * heroW, cy = cl.ny * heroH, r = 20 * cl.scale;
+        heroCtx.fillStyle = 'rgba(255,255,255,0.75)';
+        heroCtx.beginPath();
+        heroCtx.arc(cx - r * 0.65, cy + r * 0.12, r * 0.55, 0, Math.PI * 2);
+        heroCtx.arc(cx, cy - r * 0.08, r * 0.72, 0, Math.PI * 2);
+        heroCtx.arc(cx + r * 0.65, cy + r * 0.12, r * 0.55, 0, Math.PI * 2);
+        heroCtx.fill();
+      });
+
+      const meadowGrad = heroCtx.createLinearGradient(0, heroH * 0.80, 0, heroH);
+      meadowGrad.addColorStop(0, '#86efac');
+      meadowGrad.addColorStop(1, '#22c55e');
+      heroCtx.fillStyle = meadowGrad;
+      heroCtx.beginPath();
+      heroCtx.moveTo(0, heroH);
+      for (let x = 0; x <= heroW; x += 16) heroCtx.lineTo(x, getHeroMeadowY(x));
+      heroCtx.lineTo(heroW, heroH);
+      heroCtx.closePath();
+      heroCtx.fill();
+
+      partyStageState.fallingPrizes.forEach(fp => {
+        if (fp.caught) return;
+        fp.swayPhase += dt * 3.8;
+        fp.x += Math.sin(fp.swayPhase) * 30 * dt;
+        const floorY = getHeroMeadowY(fp.x) - 12;
+        if (fp.y < floorY) fp.y += fp.vy * dt;
+        else fp.y = floorY;
+        if (fp.prize.id === 'heart') drawStageHeart(fp.x, fp.y, 13, fp.prize.fill, fp.prize.stroke);
+        else drawStageStar(fp.x, fp.y, 14, fp.prize.fill, fp.prize.stroke);
+      });
+
+      partyStageState.critters.forEach((cr, cIdx) => {
+        cr.hopPhase += dt * 12;
+        if (cr.happyJump > 0.01) cr.happyJump *= Math.pow(0.03, dt);
+        else cr.happyJump = 0;
+
+        let targetPrize = null, minDist = Infinity;
+        partyStageState.fallingPrizes.forEach(fp => {
+          if (fp.caught) return;
+          const d = Math.abs(fp.x - cr.x);
+          if (d < minDist) { minDist = d; targetPrize = fp; }
+        });
+
+        let goalX = cr.spec.nx * heroW, speed = 42;
+        if (targetPrize) {
+          goalX = targetPrize.x;
+          speed = 175;
+          if (Math.abs(targetPrize.x - cr.x) < 26 && Math.abs(targetPrize.y - cr.y) < 32) {
+            targetPrize.caught = true;
+            cr.happyJump = 1.0;
+            partyStageState.prizesCaught++;
+            $('lblHeroPrizesCount').textContent = String(partyStageState.prizesCaught);
+            spawnHeroConfetti(cr.x, cr.y - 14, 14);
+            playPartyNote(cIdx + 4, false);
+          }
+        }
+
+        const dx = goalX - cr.x;
+        if (Math.abs(dx) > 4) {
+          const dir = dx >= 0 ? 1 : -1;
+          cr.vx += (dir * speed - cr.vx) * Math.min(1, dt * 10);
+          cr.facing = dir;
+        } else {
+          cr.vx *= Math.pow(0.04, dt);
+        }
+        cr.x = Math.max(24, Math.min(heroW - 24, cr.x + cr.vx * dt));
+        cr.y = getHeroMeadowY(cr.x) - 5;
+
+        const walkBob = Math.abs(cr.vx) > 12 ? Math.abs(Math.sin(cr.hopPhase)) * 5 : 0;
+        const jumpLift = cr.happyJump * 16;
+
+        heroCtx.save();
+        heroCtx.translate(cr.x, cr.y - walkBob - jumpLift);
+        heroCtx.scale(cr.facing, 1);
+
+        if (cr.spec.id === 'bunny') {
+          [-1, 1].forEach(s => {
+            heroCtx.fillStyle = '#fff'; heroCtx.strokeStyle = cr.spec.stroke; heroCtx.lineWidth = 2;
+            heroCtx.beginPath(); heroCtx.ellipse(s * 5, -16, 4, 10, s * 0.1, 0, Math.PI * 2); heroCtx.fill(); heroCtx.stroke();
+          });
+        } else if (cr.spec.id === 'kitty') {
+          [-1, 1].forEach(s => {
+            heroCtx.fillStyle = cr.spec.main; heroCtx.strokeStyle = cr.spec.stroke; heroCtx.lineWidth = 2;
+            heroCtx.beginPath(); heroCtx.moveTo(s * 4, -10); heroCtx.lineTo(s * 13, -21); heroCtx.lineTo(s * 14, -5); heroCtx.closePath(); heroCtx.fill(); heroCtx.stroke();
+          });
+        } else {
+          [-1, 1].forEach(s => {
+            heroCtx.fillStyle = cr.spec.main; heroCtx.strokeStyle = cr.spec.stroke; heroCtx.lineWidth = 2;
+            heroCtx.beginPath(); heroCtx.arc(s * 11, -12, 5.5, 0, Math.PI * 2); heroCtx.fill(); heroCtx.stroke();
+          });
+        }
+
+        heroCtx.fillStyle = cr.spec.main; heroCtx.strokeStyle = cr.spec.stroke; heroCtx.lineWidth = 2.2;
+        heroCtx.beginPath(); heroCtx.ellipse(0, 0, 16, 13, 0, 0, Math.PI * 2); heroCtx.fill(); heroCtx.stroke();
+        drawStageKawaiiFace(0, 0, 17);
+        heroCtx.restore();
+      });
+
+      partyStageState.fallingPrizes = partyStageState.fallingPrizes.filter(fp => !fp.caught);
+
+      partyStageState.balloons.forEach((b, idx) => {
+        b.popInScale += (1 - b.popInScale) * Math.min(1, dt * 12);
+        if (b.squishAnim > 0.01) b.squishAnim *= Math.pow(0.02, dt);
+        else b.squishAnim = 0;
+
+        b.swayPhase += 1.9 * dt; b.stringPhase += 3.6 * dt;
+        b.vx += (Math.sin(b.swayPhase) * 20 - b.vx) * Math.min(1, dt * 2.5);
+        b.vy += (-(14 + (idx % 3) * 3) - b.vy) * Math.min(1, dt * 2.2);
+        b.x += b.vx * dt; b.y += b.vy * dt;
+
+        if (b.x < b.r + 10) { b.x = b.r + 10; b.vx = Math.abs(b.vx); }
+        else if (b.x > heroW - b.r - 10) { b.x = heroW - b.r - 10; b.vx = -Math.abs(b.vx); }
+        if (b.y < b.r + 36) b.y = heroH * 0.72;
+
+        const sx = (1 + b.squishAnim * 0.22) * b.popInScale;
+        const sy = (1 - b.squishAnim * 0.18) * b.popInScale;
+
+        heroCtx.save();
+        heroCtx.translate(b.x, b.y);
+        heroCtx.scale(sx, sy);
+
+        const w1 = Math.sin(b.stringPhase) * 6;
+        heroCtx.strokeStyle = '#64748b'; heroCtx.lineWidth = 1.8;
+        heroCtx.beginPath(); heroCtx.moveTo(0, b.r); heroCtx.quadraticCurveTo(w1, b.r + 18, -w1, b.r + 36); heroCtx.stroke();
+
+        if (b.style.shape === 'heart') drawStageHeart(0, 0, b.r * 1.1, b.style.fill, b.style.stroke);
+        else if (b.style.shape === 'star') drawStageStar(0, 0, b.r * 1.15, b.style.fill, b.style.stroke);
+        else {
+          heroCtx.fillStyle = b.style.fill; heroCtx.strokeStyle = b.style.stroke; heroCtx.lineWidth = 2.2;
+          heroCtx.beginPath(); heroCtx.ellipse(0, 0, b.r * 0.92, b.r * 1.04, 0, 0, Math.PI * 2); heroCtx.fill(); heroCtx.stroke();
+        }
+
+        heroCtx.fillStyle = 'rgba(255,255,255,0.72)';
+        heroCtx.beginPath(); heroCtx.ellipse(-b.r * 0.34, -b.r * 0.34, b.r * 0.22, b.r * 0.11, -0.65, 0, Math.PI * 2); heroCtx.fill();
+        drawStageKawaiiFace(0, 2, b.r * 0.85);
+        heroCtx.restore();
+      });
+
+      for (let i = partyStageState.confetti.length - 1; i >= 0; i--) {
+        const cf = partyStageState.confetti[i];
+        cf.vy += 260 * dt; cf.x += cf.vx * dt; cf.y += cf.vy * dt; cf.rot += cf.vRot * dt; cf.alpha -= 1.05 * dt;
+        if (cf.alpha <= 0 || cf.y > heroH + 15) { partyStageState.confetti.splice(i, 1); continue; }
+        heroCtx.save();
+        heroCtx.globalAlpha = Math.max(0, cf.alpha);
+        heroCtx.translate(cf.x, cf.y); heroCtx.rotate(cf.rot);
+        if (cf.isStar) drawStageStar(0, 0, cf.size * 1.2, cf.color);
+        else { heroCtx.fillStyle = cf.color; heroCtx.beginPath(); heroCtx.roundRect(-cf.size * 0.7, -cf.size * 0.4, cf.size * 1.4, cf.size * 0.8, 3); heroCtx.fill(); }
+        heroCtx.restore();
+      }
+    }
+
+    heroCanvas.addEventListener('pointerdown', e => {
+      const rect = heroCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left, py = e.clientY - rect.top;
+      for (let i = partyStageState.balloons.length - 1; i >= 0; i--) {
+        const b = partyStageState.balloons[i];
+        if (Math.hypot(px - b.x, py - b.y) <= b.r * 1.25) {
+          if (b.bouncesLeft <= 0) {
+            partyStageState.balloons.splice(i, 1);
+            spawnHeroConfetti(b.x, b.y, 22);
+            partyStageState.fallingPrizes.push({ x: b.x, y: b.y, vy: 65, swayPhase: Math.random() * 6, prize: b.prize, caught: false });
+            playPartyNote(i, true);
+          } else {
+            b.bouncesLeft--; b.squishAnim = 1.0; b.vy = -135;
+            spawnHeroConfetti(b.x, b.y, 8); playPartyNote(i, false);
+          }
+          return;
+        }
+      }
+      spawnHeroBalloon(px, py + 15, false); spawnHeroConfetti(px, py, 10); playPartyNote(partyStageState.balloons.length, false);
+    });
+
+    $('btnHeroReleaseBalloons').addEventListener('click', () => {
+      for (let i = 0; i < 6; i++) spawnHeroBalloon(heroW * (0.14 + (i / 5) * 0.72), heroH * 0.68, false);
+      spawnHeroConfetti(heroW * 0.5, heroH * 0.4, 28); playPartyNote(5, true);
+    });
+
+    let lastHeroTs = 0;
+    function heroLoop(ts) {
+      if (!lastHeroTs) lastHeroTs = ts;
+      const dt = Math.min((ts - lastHeroTs) / 1000, 0.05);
+      lastHeroTs = ts;
+      stepAndRenderHeroStage(dt);
+      requestAnimationFrame(heroLoop);
+    }
+    window.addEventListener('resize', resizeHeroCanvas);
+
+    /* ==================== LÓGICA DEL SALÓN ==================== */
+    const TIME_SLOTS = [
+      { id: "mediodia", label: "Mediodía", hours: "12:00 a 15:00" },
+      { id: "tarde", label: "Tarde", hours: "16:00 a 19:00" },
+      { id: "noche", label: "Noche", hours: "20:00 a 23:00" }
+    ];
+
+    const DEFAULT_COMBOS = [
+      { id: "cmb-1", title: "Combo Arcoíris (Hasta 30 chicos + 20 adultos)", price: 240000, badge: "MÁS ELEGIDO", desc: "3 hs de salón exclusivo, 2 animadores, menú infantil completo, piñata, bolsitas golosineras y servicio de mate/café para adultos." },
+      { id: "cmb-2", title: "Combo Súper Fiesta Full (40 chicos + 30 adultos)", price: 345000, badge: "TODO INCLUIDO", desc: "3 hs de fiesta, animación temática, Candy Bar decorado, mesa dulce, pizzetas y empanadas para adultos + invitación digital." },
+      { id: "cmb-3", title: "Combo Matiné Teen & Pre-Adolescentes", price: 290000, badge: "TEEN PARTY", desc: "Luces LED, máquina de humo, DJ en vivo, barra de licuados sin alcohol, torneo de consola y catering." },
+      { id: "cmb-4", title: "Alquiler de Salón Base (Solo Espacio)", price: 165000, badge: "ECONÓMICO", desc: "3 hs de uso exclusivo del salón, pelotero, plaza blanda, vajilla, heladeras, horno pizzero y personal de limpieza." }
+    ];
+
+    const DEFAULT_EXTRAS = [
+      { id: "ext-1", title: "🏰 Castillo Inflable Gigante", price: 35000 },
+      { id: "ext-2", title: "🎨 Maquillaje Artístico & Glitter", price: 28000 },
+      { id: "ext-3", title: "📸 Cabina de Fotos 360° Ilimitada", price: 55000 },
+      { id: "ext-4", title: "🍕 Lunch Extra (20 Adultos)", price: 65000 },
+      { id: "ext-5", title: "🦸 Visita de Personaje / Súper Héroe", price: 42000 },
+      { id: "ext-6", title: "⏰ Hora Adicional de Fiesta", price: 50000 }
+    ];
+
+    const DEFAULT_GALLERY = [
+      "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1464349153735-7db50ed83c84?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=600&q=80"
+    ];
+
+    let state = {
+      venueSlug: VENUE_SLUG,
+      currentUser: null,
+      isAdmin: false,
+      venueConfig: {
+        venueName: "MUNDO MÁGICO EVENTOS",
+        address: "📍 Av. San Martín 1580, Grand Bourg • Salón climatizado, grupo electrógeno, patio blando y cocina equipada.",
+        whatsapp: "5491168674058",
+        ownerEmail: ""
+      },
+      combos: [...DEFAULT_COMBOS],
+      extras: [...DEFAULT_EXTRAS],
+      gallery: [...DEFAULT_GALLERY],
+      bookedSlots: {},
+      selectedComboId: "cmb-1",
+      selectedExtras: {},
+      selectedDate: "",
+      selectedSlot: "tarde"
+    };
+
+    function formatMoney(v) {
+      return "$" + Math.round(v || 0).toLocaleString("es-AR");
+    }
+
+    function showToast(msg) {
+      const box = $("toastBox");
+      box.innerHTML = `<div class="bg-indigo-950 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-amber-300/50 whitespace-nowrap">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ""; }, 2600);
+    }
+
+    function canCurrentUserEditVenue() {
+      if (!state.currentUser) return false;
+      const uEm = (state.currentUser.email || "").toLowerCase();
+      const oEm = (state.venueConfig.ownerEmail || "").toLowerCase();
+      if (!oEm) return true;
+      return uEm === oEm;
+    }
+
+    async function loadVenueFromFirestore() {
+      try {
+        const snap = await VenuesCol.doc(state.venueSlug).get();
+        if (snap.exists) {
+          const d = snap.data();
+          if (d.venueConfig) state.venueConfig = { ...state.venueConfig, ...d.venueConfig };
+          if (Array.isArray(d.combos)) state.combos = d.combos;
+          if (Array.isArray(d.extras)) state.extras = d.extras;
+          if (Array.isArray(d.gallery)) state.gallery = d.gallery;
+          if (d.bookedSlots) state.bookedSlots = d.bookedSlots;
+        } else if (state.venueSlug !== "mundo-magico") {
+          state.venueConfig.venueName = state.venueSlug.replace(/[-_]/g, " ").toUpperCase();
+        }
+      } catch (e) {}
+
+      if (state.combos.length && !state.combos.some(c => c.id === state.selectedComboId)) {
+        state.selectedComboId = state.combos[0].id;
+      }
+
+      applyVenueHeaderUI();
+      renderCombos();
+      renderExtras();
+      renderGallery();
+      renderTimeSlots();
+      updateBudgetSummary();
+    }
+
+    async function saveVenueToFirestore() {
+      if (!state.currentUser || !canCurrentUserEditVenue()) {
+        showToast("Iniciá sesión con Google para guardar en la nube");
+        return false;
+      }
+      if (!state.venueConfig.ownerEmail) {
+        state.venueConfig.ownerEmail = (state.currentUser.email || "").toLowerCase();
+      }
+      const payload = {
+        slug: state.venueSlug,
+        venueConfig: state.venueConfig,
+        combos: state.combos,
+        extras: state.extras,
+        gallery: state.gallery,
+        bookedSlots: state.bookedSlots,
+        updatedBy: (state.currentUser.email || "").toLowerCase(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (JSON.stringify(payload).length > 950000) {
+        showToast("Demasiadas fotos pesadas (>1MB).");
+        return false;
+      }
+      try {
+        await VenuesCol.doc(state.venueSlug).set(payload, { merge: true });
+        return true;
+      } catch (e) {
+        showToast("Error guardando en Firebase: " + e.message);
+        return false;
+      }
+    }
+
+    function applyVenueHeaderUI() {
+      document.title = `${state.venueConfig.venueName} 🎈🎂 • Presupuesto Online`;
+      $("lblVenueName").textContent = state.venueConfig.venueName;
+      $("lblVenueAddress").textContent = state.venueConfig.address;
+    }
+
+    function renderCombos() {
+      $("combosGrid").innerHTML = state.combos.map(c => {
+        const isSelected = state.selectedComboId === c.id;
+        return `
+          <div data-id="${c.id}" class="btnSelectCombo cursor-pointer rounded-2xl p-3.5 border-2 transition flex flex-col justify-between relative ${
+            isSelected ? "border-pink-500 bg-pink-50/60 shadow-md" : "border-slate-200 bg-slate-50/50 hover:border-indigo-300"
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isSelected ? "party-gradient text-white" : "bg-indigo-100 text-indigo-800"}">
+                  ${c.badge || "COMBO"}
+                </span>
+                ${state.isAdmin ? `<button data-id="${c.id}" class="btnDelCombo text-rose-500 text-xs font-bold px-1">🗑️</button>` : (isSelected ? `<span class="text-pink-600 font-black text-xs">✓ Elegido</span>` : "")}
+              </div>
+              <h4 class="font-bold text-xs sm:text-sm text-indigo-950 leading-snug">${c.title}</h4>
+              <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${c.desc || ""}</p>
+            </div>
+            <div class="pt-2.5 mt-2 border-t border-slate-200/70 flex items-center justify-between">
+              <strong class="font-mono text-base sm:text-lg font-black text-indigo-950">${formatMoney(c.price)}</strong>
+              <span class="text-[10px] font-extrabold ${isSelected ? "text-pink-600" : "text-slate-400"}">${isSelected ? "Seleccionado" : "Seleccionar"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".btnSelectCombo").forEach(card => card.addEventListener("click", () => {
+        state.selectedComboId = card.dataset.id; renderCombos(); updateBudgetSummary();
+      }));
+      document.querySelectorAll(".btnDelCombo").forEach(btn => btn.addEventListener("click", async e => {
+        e.stopPropagation();
+        state.combos = state.combos.filter(x => x.id !== btn.dataset.id);
+        if (await saveVenueToFirestore()) { renderCombos(); updateBudgetSummary(); showToast("☁️ Combo eliminado"); }
+      }));
+    }
+
+    function renderExtras() {
+      $("extrasGrid").innerHTML = state.extras.map(ex => {
+        const checked = Boolean(state.selectedExtras[ex.id]);
+        return `
+          <div data-id="${ex.id}" class="btnToggleExtra cursor-pointer p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 transition ${
+            checked ? "border-amber-500 bg-amber-50" : "border-slate-200 bg-white hover:border-amber-300"
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-black ${checked ? "sunny-gradient text-white" : "bg-slate-100 text-slate-400"}">${checked ? "✓" : "+"}</span>
+              <span class="text-xs font-bold text-slate-800 truncate">${ex.title}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <strong class="font-mono text-xs font-black text-indigo-950">+${formatMoney(ex.price)}</strong>
+              ${state.isAdmin ? `<button data-id="${ex.id}" class="btnDelExtra text-rose-500 text-xs font-bold">✕</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".btnToggleExtra").forEach(el => el.addEventListener("click", () => {
+        const id = el.dataset.id;
+        if (state.selectedExtras[id]) delete state.selectedExtras[id];
+        else state.selectedExtras[id] = true;
+        renderExtras(); updateBudgetSummary();
+      }));
+      document.querySelectorAll(".btnDelExtra").forEach(btn => btn.addEventListener("click", async e => {
+        e.stopPropagation();
+        state.extras = state.extras.filter(x => x.id !== btn.dataset.id);
+        delete state.selectedExtras[btn.dataset.id];
+        if (await saveVenueToFirestore()) { renderExtras(); updateBudgetSummary(); }
+      }));
+    }
+
+    function renderGallery() {
+      $("salonGalleryGrid").innerHTML = state.gallery.map((src, idx) => `
+        <div class="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+          <img src="${src}" class="w-full h-full object-cover" alt="Salón" loading="lazy" />
+          ${state.isAdmin ? `<button data-idx="${idx}" class="btnDelSalonPhoto absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/80 text-rose-400 text-xs font-bold">✕</button>` : ""}
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".btnDelSalonPhoto").forEach(btn => btn.addEventListener("click", async () => {
+        state.gallery.splice(parseInt(btn.dataset.idx), 1);
+        if (await saveVenueToFirestore()) renderGallery();
+      }));
+    }
+
+    function renderTimeSlots() {
+      const dateStr = $("inEventDate").value;
+      state.selectedDate = dateStr;
+
+      $("timeSlotsGrid").innerHTML = TIME_SLOTS.map(sl => {
+        const isBooked = Boolean(state.bookedSlots[`${dateStr}_${sl.id}`]);
+        const isSel = state.selectedSlot === sl.id;
+        let cls = "border-slate-200 bg-slate-50 text-slate-700";
+        if (isBooked) cls = "border-rose-300 bg-rose-50 text-rose-500 opacity-75";
+        else if (isSel) cls = "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm";
+
+        return `
+          <button type="button" data-slot="${sl.id}" class="btnPickSlot p-2 rounded-2xl border-2 text-center transition ${cls}">
+            <strong class="block text-[11px] font-black">${sl.label}</strong>
+            <span class="block text-[9px] font-mono">${sl.hours}</span>
+            <span class="block text-[8px] font-extrabold uppercase mt-0.5 ${isBooked ? "text-rose-600" : "text-emerald-600"}">${isBooked ? "Ocupado" : "Libre"}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".btnPickSlot").forEach(btn => btn.addEventListener("click", () => {
+        state.selectedSlot = btn.dataset.slot; renderTimeSlots(); updateBudgetSummary();
+      }));
+
+      const isCurBooked = Boolean(state.bookedSlots[`${dateStr}_${state.selectedSlot}`]);
+      const btnBlock = $("btnToggleBlockSlot");
+      if (btnBlock) {
+        btnBlock.textContent = isCurBooked ? "✅ Liberar este Turno" : "🔒 Marcar como Reservado";
+        btnBlock.className = isCurBooked
+          ? "px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]"
+          : "px-3 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-[11px]";
+      }
+    }
+
+    $("btnToggleBlockSlot").addEventListener("click", async () => {
+      const dateStr = $("inEventDate").value; if (!dateStr) return;
+      const key = `${dateStr}_${state.selectedSlot}`;
+      if (state.bookedSlots[key]) delete state.bookedSlots[key];
+      else state.bookedSlots[key] = true;
+      if (await saveVenueToFirestore()) { renderTimeSlots(); showToast("☁️ Disponibilidad actualizada"); }
+    });
+
+    function updateBudgetSummary() {
+      const combo = state.combos.find(c => c.id === state.selectedComboId) || state.combos[0];
+      let total = combo ? (combo.price || 0) : 0;
+      const lines = [];
+      if (combo) lines.push(`<div class="flex justify-between items-center bg-white/10 px-3 py-2 rounded-xl"><span class="font-bold text-white truncate pr-2">🎈 ${combo.title}</span><strong class="font-mono text-amber-300 shrink-0">${formatMoney(combo.price)}</strong></div>`);
+      state.extras.forEach(ex => {
+        if (state.selectedExtras[ex.id]) {
+          total += ex.price || 0;
+          lines.push(`<div class="flex justify-between items-center px-3 py-1 text-indigo-100"><span class="truncate pr-2">+ ${ex.title}</span><span class="font-mono font-bold shrink-0">${formatMoney(ex.price)}</span></div>`);
+        }
+      });
+      $("summaryItemsList").innerHTML = lines.join("");
+      $("lblTotalBudget").textContent = formatMoney(total);
+      $("dockTotalBudget").textContent = formatMoney(total);
+      const dVal = $("inEventDate").value;
+      const slotObj = TIME_SLOTS.find(s => s.id === state.selectedSlot);
+      $("lblSummaryDateBadge").textContent = dVal ? `${dVal.split("-").reverse().join("/")} • ${slotObj?.label || ""}` : "Fecha a confirmar";
+    }
+
+    function sendQuoteByWhatsApp() {
+      const combo = state.combos.find(c => c.id === state.selectedComboId);
+      const dVal = $("inEventDate").value;
+      const slotObj = TIME_SLOTS.find(s => s.id === state.selectedSlot);
+      const parent = $("inParentName").value.trim() || "Familia";
+      const kid = $("inKidNameAge").value.trim() || "Cumple Infantil";
+      const totalStr = $("lblTotalBudget").textContent;
+      const waNum = (state.venueConfig.whatsapp || "5491168674058").replace(/[^0-9]/g, "");
+
+      let msg = `🎈 *PRESUPUESTO DE CUMPLE • ${state.venueConfig.venueName.toUpperCase()}*\n\n`;
+      msg += `👤 *Familia:* ${parent}\n🎂 *Festejo:* ${kid}\n📅 *Fecha:* ${dVal ? dVal.split("-").reverse().join("/") : "A confirmar"} (${slotObj ? slotObj.label + " " + slotObj.hours : ""})\n\n✨ *Combo:* ${combo ? combo.title : "A definir"}\n`;
+      const chosenExtras = state.extras.filter(ex => state.selectedExtras[ex.id]);
+      if (chosenExtras.length) {
+        msg += `🎁 *Opcionales:*\n`;
+        chosenExtras.forEach(ex => { msg += `  • ${ex.title}\n`; });
+      }
+      msg += `\n💰 *TOTAL ESTIMADO: ${totalStr}*\n\n¡Hola! Me gustaría confirmar disponibilidad para señar. 🎉`;
+      confetti({ particleCount: 55, spread: 70, origin: { y: 0.7 } });
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    $("btnSendQuoteWhatsApp").addEventListener("click", sendQuoteByWhatsApp);
+    $("btnDockWhatsApp").addEventListener("click", sendQuoteByWhatsApp);
+
+    function updateVenueAdminUI() {
+      const isEd = state.isAdmin && state.currentUser;
+      $("lblToggleAdmin").textContent = isEd ? "Salir" : "Entrar con Google";
+      $("iconToggleAdmin").className = isEd ? "fa-solid fa-right-from-bracket mr-1 text-xs text-rose-400" : "fa-brands fa-google mr-1 text-xs";
+      $("badgeMode").textContent = isEd ? "EDITANDO SALÓN" : "COTIZADOR ONLINE";
+      $("btnOpenVenueCfg").classList.toggle("hidden", !isEd);
+      $("btnAddCombo").classList.toggle("hidden", !isEd);
+      $("btnAddExtra").classList.toggle("hidden", !isEd);
+      $("btnUploadSalonPhoto").classList.toggle("hidden", !isEd);
+      $("adminSlotControlBox").classList.toggle("hidden", !isEd);
+
+      if (isEd) {
+        $("clientDock").classList.add("hidden");
+        $("adminDock").classList.remove("hidden"); $("adminDock").classList.add("flex");
+      } else {
+        $("adminDock").classList.add("hidden");
+        $("clientDock").classList.remove("hidden");
+      }
+      renderCombos(); renderExtras(); renderGallery(); renderTimeSlots();
+    }
+
+    auth.onAuthStateChanged(user => {
+      state.currentUser = user || null;
+      state.isAdmin = Boolean(user && canCurrentUserEditVenue());
+      updateVenueAdminUI();
+    });
+
+    $("btnToggleAdmin").addEventListener("click", async () => {
+      if (state.currentUser) { await auth.signOut(); showToast("Sesión cerrada"); }
+      else { $("lblAuthError").textContent = ""; $("modalAuth").classList.remove("hidden"); $("modalAuth").classList.add("flex"); }
+    });
+    $("btnCancelAuth").addEventListener("click", () => $("modalAuth").classList.add("hidden"));
+    $("btnConfirmGoogleAuth").addEventListener("click", async () => {
+      try {
+        const cred = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        state.currentUser = cred.user;
+        if (!canCurrentUserEditVenue()) {
+          await auth.signOut(); $("lblAuthError").textContent = "Este salón pertenece a otra cuenta."; return;
+        }
+        $("modalAuth").classList.add("hidden"); state.isAdmin = true; updateVenueAdminUI(); showToast("☁️ Modo Salón activo");
+      } catch (e) {
+        $("lblAuthError").textContent = "No se pudo iniciar sesión con Google.";
+      }
+    });
+
+    function openNewItemModal(kind) {
+      $("inNewItemKind").value = kind;
+      $("lblNewItemModalTitle").textContent = kind === "combo" ? "Nuevo Combo de Cumple" : "Nuevo Opcional / Extra";
+      $("inItemTitle").value = ""; $("inItemPrice").value = kind === "combo" ? 260000 : 35000; $("inItemDesc").value = "";
+      $("modalNewItem").classList.remove("hidden"); $("modalNewItem").classList.add("flex");
+    }
+    $("btnAddCombo").addEventListener("click", () => openNewItemModal("combo"));
+    $("btnAddExtra").addEventListener("click", () => openNewItemModal("extra"));
+    $("btnCloseNewItem").addEventListener("click", () => $("modalNewItem").classList.add("hidden"));
+    $("btnSaveNewItem").addEventListener("click", async () => {
+      const kind = $("inNewItemKind").value, title = $("inItemTitle").value.trim(), price = parseFloat($("inItemPrice").value) || 0, desc = $("inItemDesc").value.trim();
+      if (!title) return;
+      if (kind === "combo") state.combos.push({ id: `cmb-${Date.now()}`, title, price, badge: "NUEVO", desc });
+      else state.extras.push({ id: `ext-${Date.now()}`, title, price });
+      if (await saveVenueToFirestore()) { $("modalNewItem").classList.add("hidden"); renderCombos(); renderExtras(); updateBudgetSummary(); showToast("☁️ Guardado en Firebase"); }
+    });
+
+    $("inSalonPhotoFile").addEventListener("change", function(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement("canvas"); const maxW = 650;
+          let w = img.width, h = img.height; if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          state.gallery.unshift(canvas.toDataURL("image/jpeg", 0.72));
+          if (await saveVenueToFirestore()) { renderGallery(); showToast("☁️ Foto agregada a la galería"); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("btnOpenVenueCfg").addEventListener("click", () => {
+      $("inCfgVenueName").value = state.venueConfig.venueName;
+      $("inCfgVenueAddr").value = state.venueConfig.address;
+      $("inCfgVenueWa").value = state.venueConfig.whatsapp;
+      $("modalVenueCfg").classList.remove("hidden"); $("modalVenueCfg").classList.add("flex");
+    });
+    $("btnCloseVenueCfg").addEventListener("click", () => $("modalVenueCfg").classList.add("hidden"));
+    $("btnSaveVenueCfg").addEventListener("click", async () => {
+      state.venueConfig.venueName = $("inCfgVenueName").value.trim() || "MUNDO MÁGICO EVENTOS";
+      state.venueConfig.address = $("inCfgVenueAddr").value.trim();
+      state.venueConfig.whatsapp = $("inCfgVenueWa").value.trim() || "5491168674058";
+      if (await saveVenueToFirestore()) { applyVenueHeaderUI(); $("modalVenueCfg").classList.add("hidden"); showToast("☁️ Datos del salón guardados"); }
+    });
+
+    $("btnCopyVenueLink").addEventListener("click", () => {
+      const link = `${window.location.origin}${window.location.pathname}?local=${encodeURIComponent(state.venueSlug)}`;
+      navigator.clipboard?.writeText(link);
+      showToast("🔗 Link del salón copiado");
+    });
+
+    $("inEventDate").addEventListener("change", () => { renderTimeSlots(); updateBudgetSummary(); });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const nextSat = new Date();
+      nextSat.setDate(nextSat.getDate() + ((6 - nextSat.getDay() + 7) % 7 || 7));
+      $("inEventDate").value = nextSat.toISOString().slice(0, 10);
+      initHeroPartyStage();
+      requestAnimationFrame(heroLoop);
+      loadVenueFromFirestore();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>EL BARBERO DEL BARRIO 💈 • Cortes, Barba & Turnos WhatsApp</title>
+
+  <!-- Firebase SDKs (Compat 10.12.2) conectados a wicz-catalogos -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Google Fonts: Tipografía Caricatura / Cómic Pop -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f97316;
+      color: #18181b;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(#fb923c 1.5px, transparent 1.5px),
+        radial-gradient(#ea580c 1.5px, #f97316 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    .font-comic-title {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .comic-box {
+      border: 3px solid #111111;
+      box-shadow: 4px 4px 0px #111111;
+    }
+
+    .comic-box-lg {
+      border: 3.5px solid #111111;
+      box-shadow: 6px 6px 0px #111111;
+    }
+
+    .comic-btn {
+      border: 3px solid #111111;
+      box-shadow: 4px 4px 0px #111111;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .comic-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    .comic-text-stroke {
+      -webkit-text-stroke: 1.5px #111111;
+      text-shadow: 3px 3px 0px #111111;
+    }
+
+    .barber-pole-bg {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ef4444,
+        #ef4444 12px,
+        #ffffff 12px,
+        #ffffff 24px,
+        #2563eb 24px,
+        #2563eb 36px,
+        #ffffff 36px,
+        #ffffff 48px
+      );
+    }
+
+    .touch-btn {
+      min-height: 42px;
+      min-width: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+
+<body class="relative pb-24">
+
+  <!-- PORTADA HERO CARICATURESCA -->
+  <section id="heroSection" class="relative min-h-[100dvh] w-full flex flex-col justify-between overflow-hidden bg-[#ea580c]">
+    <img
+      id="heroBgImage"
+      src=""
+      alt="Caricatura Barbería"
+      class="hidden absolute inset-0 w-full h-full object-cover object-center"
+    />
+
+    <!-- Ilustración SVG por defecto -->
+    <div id="defaultCartoonScene" class="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
+      <svg viewBox="0 0 420 760" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+        <rect width="420" height="580" fill="#f26b3a"/>
+        <rect y="580" width="420" height="180" fill="#f8fafc"/>
+        <polygon points="0,580 105,580 60,640 0,640" fill="#18181b"/>
+        <polygon points="210,580 315,580 290,640 185,640" fill="#18181b"/>
+        <polygon points="60,640 185,640 160,710 20,710" fill="#18181b"/>
+        <polygon points="290,640 420,640 420,710 275,710" fill="#18181b"/>
+        <line x1="0" y1="580" x2="420" y2="580" stroke="#111" stroke-width="5"/>
+        <line x1="210" y1="0" x2="210" y2="55" stroke="#111" stroke-width="5"/>
+        <path d="M145,105 C145,55 275,55 275,105 Z" fill="#1d4ed8" stroke="#111" stroke-width="4.5"/>
+        <ellipse cx="210" cy="105" rx="65" ry="14" fill="#facc15" stroke="#111" stroke-width="4"/>
+        <circle cx="210" cy="106" r="16" fill="#fef08a" stroke="#111" stroke-width="3.5"/>
+        <rect x="115" y="145" width="190" height="250" rx="8" fill="#b45309" stroke="#111" stroke-width="5"/>
+        <rect x="130" y="160" width="160" height="220" fill="#7dd3fc" stroke="#111" stroke-width="4"/>
+        <line x1="150" y1="220" x2="220" y2="175" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+        <line x1="165" y1="245" x2="245" y2="195" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+        <g transform="translate(342, 160)">
+          <rect x="6" y="25" width="36" height="140" fill="#ffffff" stroke="#111" stroke-width="4"/>
+          <path d="M6,45 L42,25 L42,45 L6,65 Z" fill="#ef4444"/>
+          <path d="M6,85 L42,65 L42,85 L6,105 Z" fill="#2563eb"/>
+          <path d="M6,125 L42,105 L42,125 L6,145 Z" fill="#ef4444"/>
+          <circle cx="24" cy="18" r="20" fill="#cbd5e1" stroke="#111" stroke-width="4"/>
+          <circle cx="24" cy="172" r="20" fill="#cbd5e1" stroke="#111" stroke-width="4"/>
+        </g>
+        <rect x="22" y="125" width="76" height="62" fill="#fef3c7" stroke="#991b1b" stroke-width="5"/>
+        <circle cx="46" cy="152" r="11" fill="#facc15" stroke="#111" stroke-width="3"/>
+        <circle cx="74" cy="152" r="11" fill="#facc15" stroke="#111" stroke-width="3"/>
+        <rect x="85" y="405" width="335" height="175" fill="#9a3412" stroke="#111" stroke-width="5"/>
+        <rect x="330" y="365" width="22" height="40" rx="5" fill="#38bdf8" stroke="#111" stroke-width="3.5"/>
+        <rect x="360" y="355" width="24" height="50" rx="5" fill="#15803d" stroke="#111" stroke-width="3.5"/>
+        <path d="M388,382 L406,382 L402,405 L392,405 Z" fill="#fde047" stroke="#111" stroke-width="3"/>
+        <rect x="200" y="535" width="32" height="90" fill="#cbd5e1" stroke="#111" stroke-width="4.5"/>
+        <ellipse cx="216" cy="630" rx="68" ry="18" fill="#94a3b8" stroke="#111" stroke-width="4.5"/>
+        <rect x="145" y="465" width="140" height="75" rx="18" fill="#dc2626" stroke="#111" stroke-width="5"/>
+        <path d="M165,375 C135,410 130,520 140,565 L325,540 C315,460 285,390 245,375 Z" fill="#ffffff" stroke="#111" stroke-width="5"/>
+        <path d="M175,385 L155,560 L185,556 L200,382 Z" fill="#dc2626"/>
+        <path d="M212,380 L215,552 L245,548 L235,380 Z" fill="#2563eb"/>
+        <path d="M248,385 L275,545 L302,540 L268,390 Z" fill="#dc2626"/>
+        <ellipse cx="215" cy="322" rx="34" ry="42" fill="#facc15" stroke="#111" stroke-width="4.5"/>
+        <path d="M182,305 C180,275 235,270 245,295 C235,292 210,295 195,310 Z" fill="#9a3412" stroke="#111" stroke-width="4"/>
+        <circle cx="222" cy="312" r="11" fill="#ffffff" stroke="#111" stroke-width="3.5"/>
+        <circle cx="240" cy="312" r="11" fill="#ffffff" stroke="#111" stroke-width="3.5"/>
+        <circle cx="225" cy="312" r="2.5" fill="#111"/>
+        <circle cx="243" cy="312" r="2.5" fill="#111"/>
+        <ellipse cx="236" cy="342" rx="22" ry="15" fill="#fde047" stroke="#111" stroke-width="3.5"/>
+        <rect x="42" y="450" width="65" height="145" fill="#2563eb" stroke="#111" stroke-width="4.5"/>
+        <path d="M35,335 L118,335 L125,525 L32,525 Z" fill="#18181b" stroke="#111" stroke-width="5"/>
+        <rect x="65" y="438" width="16" height="36" fill="#facc15" stroke="#111" stroke-width="3"/>
+        <circle cx="96" cy="445" r="7" fill="none" stroke="#cbd5e1" stroke-width="3.5"/>
+        <circle cx="109" cy="445" r="7" fill="none" stroke="#cbd5e1" stroke-width="3.5"/>
+        <ellipse cx="82" cy="275" rx="35" ry="42" fill="#facc15" stroke="#111" stroke-width="4.5"/>
+        <path d="M46,262 C44,225 112,220 116,255 C105,248 70,248 55,268 Z" fill="#18181b" stroke="#111" stroke-width="4"/>
+        <path d="M52,285 C52,318 114,318 115,285 C102,295 66,295 52,285 Z" fill="#27272a" stroke="#111" stroke-width="4"/>
+        <circle cx="92" cy="264" r="11" fill="#ffffff" stroke="#111" stroke-width="3.5"/>
+        <circle cx="110" cy="264" r="11" fill="#ffffff" stroke="#111" stroke-width="3.5"/>
+        <circle cx="95" cy="264" r="2.5" fill="#111"/>
+        <circle cx="113" cy="264" r="2.5" fill="#111"/>
+        <path d="M108,350 L165,305 L180,322 L118,378 Z" fill="#facc15" stroke="#111" stroke-width="4.5"/>
+        <line x1="168" y1="295" x2="195" y2="265" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div id="heroOverlay" class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(17,17,17,0.52) 0%, rgba(17,17,17,0.18) 45%, rgba(17,17,17,0.88) 100%);"></div>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="relative z-20 px-4 pt-4 pb-2 flex items-center justify-between max-w-2xl mx-auto w-full gap-2">
+      <div class="bg-[#facc15] px-3 py-1.5 rounded-2xl comic-box flex items-center gap-2 min-w-0">
+        <span class="text-lg">💈</span>
+        <span id="lblBrandLogo" class="font-comic-title text-lg sm:text-2xl text-[#111111] tracking-wider leading-none truncate">
+          EL BARBERO DEL BARRIO
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <a href="index.html" class="touch-btn w-10 h-10 rounded-2xl bg-white hover:bg-yellow-100 text-[#111111] comic-btn text-xs" title="Volver a la Vitrina">
+          <i class="fa-solid fa-house"></i>
+        </a>
+
+        <button id="btnToggleAdmin" class="touch-btn h-10 px-3 rounded-2xl bg-white hover:bg-yellow-100 text-[#111111] font-bold text-xs comic-btn">
+          <i id="iconAdminBtn" class="fa-brands fa-google mr-1.5 text-rose-500"></i>
+          <span id="lblAdminBtn">Editar</span>
+        </button>
+
+        <button id="btnOpenMenuDrawer" class="touch-btn w-11 h-11 rounded-2xl bg-[#facc15] hover:bg-yellow-300 text-[#111111] comic-btn flex flex-col items-center justify-center gap-1.5" aria-label="Menú">
+          <span class="w-5 h-[3px] bg-[#111111] rounded-full block"></span>
+          <span class="w-5 h-[3px] bg-[#111111] rounded-full block"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO CENTRAL HERO -->
+    <div class="relative z-10 px-4 py-6 max-w-2xl mx-auto w-full flex-1 flex flex-col justify-end pb-6">
+      <div class="inline-block self-start bg-[#2563eb] text-white px-3 py-1 rounded-xl comic-box text-[11px] font-bold uppercase tracking-wider mb-2">
+        <span id="lblHeroKicker">🔥 CORTES CON ONDA • DESDE 2015</span>
+      </div>
+
+      <h1 id="lblHeroHeadline" class="font-comic-title text-5xl sm:text-6xl text-[#facc15] comic-text-stroke leading-[0.98] uppercase">
+        ¡SALÍ CON UN CORTE DE PELÍCULA!
+      </h1>
+
+      <p id="lblHeroSubtext" class="mt-3 bg-white/95 text-[#111111] p-3 rounded-2xl comic-box text-xs sm:text-sm font-semibold leading-snug max-w-md">
+        Degradé impecable, arreglo de barba a navaja, buena música y la mejor onda del barrio. ¡Sacá tu turno sin hacer fila!
+      </p>
+
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md">
+        <button id="btnHeroBook" class="touch-btn py-3.5 px-5 rounded-2xl bg-[#facc15] hover:bg-yellow-300 text-[#111111] font-extrabold text-sm uppercase tracking-wider comic-btn flex items-center justify-center gap-2">
+          <span>✂️ RESERVAR TURNO</span>
+        </button>
+
+        <a href="#secServicios" class="touch-btn py-3.5 px-5 rounded-2xl bg-[#ef4444] hover:bg-red-500 text-white font-extrabold text-sm uppercase tracking-wider comic-btn flex items-center justify-center gap-2">
+          <span>📋 VER PRECIOS</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="h-3.5 w-full barber-pole-bg border-y-[3px] border-[#111111]"></div>
+
+  <!-- SECCIÓN 01: SERVICIOS -->
+  <section id="secServicios" class="px-4 py-10 max-w-2xl mx-auto space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="bg-[#facc15] px-4 py-1.5 rounded-2xl comic-box inline-block">
+        <h2 class="font-comic-title text-2xl sm:text-3xl text-[#111111] uppercase leading-none">
+          💈 CORTES & PRECIOS
+        </h2>
+      </div>
+
+      <button id="btnAddService" class="hidden touch-btn px-3.5 h-10 rounded-2xl bg-emerald-400 text-[#111111] font-extrabold text-xs uppercase comic-btn">
+        + Agregar Corte
+      </button>
+    </div>
+
+    <div id="servicesListContainer" class="space-y-3"></div>
+  </section>
+
+  <!-- SECCIÓN 02: GALERÍA -->
+  <section id="secGaleria" class="px-4 py-8 max-w-2xl mx-auto space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="bg-[#38bdf8] px-4 py-1.5 rounded-2xl comic-box inline-block">
+        <h2 class="font-comic-title text-2xl sm:text-3xl text-[#111111] uppercase leading-none">
+          📸 GALERÍA DEL BARRIO
+        </h2>
+      </div>
+
+      <label id="btnAddGalleryPhoto" class="hidden touch-btn px-3.5 h-10 rounded-2xl bg-[#facc15] text-[#111111] font-extrabold text-xs uppercase comic-btn cursor-pointer">
+        <i class="fa-solid fa-camera mr-1.5"></i> Subir Foto
+        <input type="file" id="inGalleryUpload" accept="image/*" class="hidden">
+      </label>
+    </div>
+
+    <div id="galleryGrid" class="grid grid-cols-2 gap-3"></div>
+  </section>
+
+  <!-- SECCIÓN 03: UBICACIÓN -->
+  <section id="secSucursales" class="px-4 py-8 max-w-2xl mx-auto space-y-4">
+    <div class="bg-[#fb7185] px-4 py-1.5 rounded-2xl comic-box inline-block">
+      <h2 class="font-comic-title text-2xl sm:text-3xl text-[#111111] uppercase leading-none">
+        📍 EL LOCAL & HORARIOS
+      </h2>
+    </div>
+
+    <div id="branchesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+  </section>
+
+  <!-- BARRA FLOTANTE INFERIOR -->
+  <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#111111] border-t-4 border-[#facc15] px-4 py-2.5 flex items-center justify-between max-w-2xl mx-auto">
+    <div class="text-white min-w-0 pr-2">
+      <span class="text-xs font-bold text-[#facc15] block truncate">¿Te cortás hoy o el finde?</span>
+      <span class="text-[10px] text-stone-300 block truncate">Elegí día y horario por WhatsApp</span>
+    </div>
+    <button id="btnDockBook" class="touch-btn px-4 py-2 rounded-xl bg-[#22c55e] hover:bg-green-400 text-[#111111] font-extrabold text-xs uppercase border-2 border-white flex items-center gap-1.5 shrink-0">
+      <i class="fa-brands fa-whatsapp text-base"></i>
+      <span>Sacar Turno</span>
+    </button>
+  </div>
+
+  <!-- MENÚ DESPLEGABLE -->
+  <div id="menuDrawer" class="fixed inset-0 z-50 bg-[#facc15] hidden flex-col justify-between p-5">
+    <div class="flex items-center justify-between max-w-2xl mx-auto w-full">
+      <span id="lblDrawerBrand" class="font-comic-title text-3xl text-[#111111] uppercase">EL BARBERO DEL BARRIO</span>
+      <button id="btnCloseMenuDrawer" class="touch-btn w-11 h-11 rounded-2xl bg-white text-[#111111] font-black text-lg comic-btn">✕</button>
+    </div>
+
+    <nav class="max-w-2xl mx-auto w-full space-y-4 my-auto">
+      <a href="#heroSection" class="menuNavLink block bg-white p-4 rounded-2xl comic-box font-comic-title text-3xl text-[#111111] hover:bg-orange-100">01 • INICIO</a>
+      <a href="#secServicios" class="menuNavLink block bg-white p-4 rounded-2xl comic-box font-comic-title text-3xl text-[#111111] hover:bg-orange-100">02 • CORTES & PRECIOS</a>
+      <a href="#secGaleria" class="menuNavLink block bg-white p-4 rounded-2xl comic-box font-comic-title text-3xl text-[#111111] hover:bg-orange-100">03 • GALERÍA DE ESTILOS</a>
+      <a href="#secSucursales" class="menuNavLink block bg-white p-4 rounded-2xl comic-box font-comic-title text-3xl text-[#111111] hover:bg-orange-100">04 • UBICACIÓN Y HORARIOS</a>
+    </nav>
+
+    <div class="max-w-2xl mx-auto w-full space-y-3 pb-3">
+      <button id="btnDrawerBook" class="w-full py-4 rounded-2xl bg-[#ef4444] text-white font-comic-title text-2xl tracking-wider uppercase comic-btn">✂️ RESERVAR TURNO AHORA</button>
+      <a id="linkDrawerIg" href="https://instagram.com" target="_blank" class="flex items-center justify-center gap-2 text-sm font-extrabold text-[#111111]">
+        <i class="fa-brands fa-instagram text-lg"></i>
+        <span id="lblDrawerIg">@elbarberodelbarrio</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- MODAL RESERVA WHATSAPP -->
+  <div id="modalBooking" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-[#fef9c3] w-full max-w-md rounded-3xl p-5 space-y-3 comic-box-lg max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-[#111111]">
+        <h3 class="font-comic-title text-3xl text-[#111111]">✂️ SACÁ TU TURNO</h3>
+        <button id="btnCloseBooking" class="w-9 h-9 rounded-xl bg-white text-[#111111] font-black border-2 border-[#111111]">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs font-bold">
+        <div>
+          <label class="block uppercase text-[#111111] mb-1">1. ¿Qué te hacés?</label>
+          <select id="selBookService" class="w-full bg-white border-2 border-[#111111] rounded-xl px-3 py-2.5 text-[#111111] font-bold outline-none"></select>
+        </div>
+
+        <div>
+          <label class="block uppercase text-[#111111] mb-1">2. Local:</label>
+          <select id="selBookBranch" class="w-full bg-white border-2 border-[#111111] rounded-xl px-3 py-2.5 text-[#111111] font-bold outline-none"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block uppercase text-[#111111] mb-1">3. Día:</label>
+            <input id="inBookDate" type="date" class="w-full bg-white border-2 border-[#111111] rounded-xl px-3 py-2 text-[#111111] font-mono outline-none" />
+          </div>
+          <div>
+            <label class="block uppercase text-[#111111] mb-1">4. Horario:</label>
+            <select id="selBookTime" class="w-full bg-white border-2 border-[#111111] rounded-xl px-3 py-2 text-[#111111] font-mono font-bold outline-none">
+              <option value="10:00 hs">10:00 hs</option>
+              <option value="11:30 hs">11:30 hs</option>
+              <option value="14:30 hs">14:30 hs</option>
+              <option value="16:00 hs">16:00 hs</option>
+              <option value="17:30 hs">17:30 hs</option>
+              <option value="19:00 hs">19:00 hs</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block uppercase text-[#111111] mb-1">5. Tu Nombre / Apodo:</label>
+          <input id="inBookClientName" type="text" placeholder="Ej: Fede" class="w-full bg-white border-2 border-[#111111] rounded-xl px-3 py-2.5 text-[#111111] outline-none" />
+        </div>
+      </div>
+
+      <button id="btnSendBookingWhatsApp" class="w-full py-3.5 rounded-2xl bg-[#22c55e] hover:bg-green-400 text-[#111111] font-extrabold text-sm uppercase comic-btn flex items-center justify-center gap-2 mt-2">
+        <i class="fa-brands fa-whatsapp text-lg"></i>
+        <span>Mandar por WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL GOOGLE AUTH -->
+  <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-[#fef9c3] w-full max-w-xs rounded-3xl p-5 space-y-3 text-center comic-box-lg" onclick="event.stopPropagation()">
+      <h3 class="font-comic-title text-3xl text-[#111111]">💈 ACCESO BARBERO</h3>
+      <p class="text-xs font-bold text-stone-700">Iniciá sesión con tu cuenta de Google para editar cortes, precios, galería y caricatura de fondo.</p>
+      <button id="btnGoogleSignIn" type="button" class="touch-btn w-full py-3 rounded-2xl bg-white hover:bg-stone-100 text-[#111111] font-extrabold text-xs comic-btn flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-rose-500 text-sm"></i>
+        <span>Continuar con Google</span>
+      </button>
+      <p id="lblAuthError" class="text-[11px] font-bold text-rose-600 min-h-[14px]"></p>
+      <button id="btnCancelAuth" class="touch-btn w-full rounded-xl bg-stone-200 text-[#111111] font-bold text-xs border-2 border-[#111111]">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALIZADOR -->
+  <div id="modalCustomizer" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl p-4 flex flex-col justify-between max-h-[92vh] overflow-y-auto comic-box-lg" onclick="event.stopPropagation()">
+      <div class="space-y-3 text-xs font-bold">
+        <div class="flex items-center justify-between pb-2 border-b-2 border-[#111111]">
+          <h3 class="font-comic-title text-2xl text-[#111111]">🎨 PERSONALIZAR BARBERÍA</h3>
+          <button id="btnCloseCustomizer" class="w-8 h-8 rounded-xl bg-stone-200 text-[#111111] font-black border-2 border-[#111111]">✕</button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#fef08a] border-2 border-[#111111] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="uppercase text-[#111111]">🖼️ Tu Caricatura de Fondo</span>
+            <label class="px-2.5 py-1 rounded-xl bg-[#f97316] text-white font-extrabold text-[10px] border-2 border-[#111111] cursor-pointer">
+              <i class="fa-solid fa-camera mr-1"></i> Subir de Galería
+              <input type="file" id="inHeroBgUpload" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <div>
+            <label class="block text-[10px] text-stone-700 mb-1">O pegá enlace directo:</label>
+            <input id="inCfgBgUrl" type="url" placeholder="https://... (vacío = caricatura incluida)" class="w-full bg-white border-2 border-[#111111] rounded-xl px-2.5 py-1.5 text-[#111111] font-mono text-[11px] outline-none" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] mb-1">
+              <span>Contraste oscuro sobre el fondo:</span>
+              <strong id="lblOverlayOpacity" class="font-mono">45%</strong>
+            </div>
+            <input id="inCfgOverlay" type="range" min="10" max="85" value="45" class="w-full accent-[#111111]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] mb-0.5">Nombre del Local:</label>
+            <input id="inCfgBrand" type="text" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-1.5 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] mb-0.5">Instagram:</label>
+            <input id="inCfgIg" type="text" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-1.5 font-mono outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] mb-0.5">Frase Principal:</label>
+          <input id="inCfgHeadline" type="text" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-1.5 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] mb-0.5">Descripción:</label>
+          <textarea id="inCfgSubtext" rows="2" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-1.5 outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-emerald-700 mb-0.5">WhatsApp para Turnos:</label>
+          <input id="inCfgPhone" type="text" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-1.5 font-mono outline-none" />
+        </div>
+
+        <button id="btnCopyBarberLink" type="button" class="touch-btn w-full rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-xs border-2 border-[#111111] gap-1.5">
+          <i class="fa-solid fa-link"></i> Copiar enlace público de la barbería
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t-2 border-[#111111]">
+        <button id="btnLogoutBarber" class="touch-btn rounded-xl bg-stone-200 text-rose-700 font-bold text-xs border-2 border-[#111111]">Salir</button>
+        <button id="btnResetAll" class="touch-btn rounded-xl bg-rose-100 text-rose-700 font-bold text-xs border-2 border-[#111111]">↺ Base</button>
+        <button id="btnSaveCustomizer" class="touch-btn rounded-xl bg-[#facc15] text-[#111111] font-extrabold text-xs comic-btn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO SERVICIO -->
+  <div id="modalNewService" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-4 space-y-3 text-xs font-bold comic-box-lg" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-[#111111]">
+        <h3 class="font-comic-title text-2xl">NUEVO CORTE / SERVICIO</h3>
+        <button id="btnCloseNewSrv">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] mb-0.5">Nombre:</label>
+        <input id="inSrvName" type="text" placeholder="Ej: Fade + Diseño + Barba" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-2 outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] mb-0.5">Duración:</label>
+          <input id="inSrvDuration" type="text" value="45 min" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-2 font-mono outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] mb-0.5">Precio ($):</label>
+          <input id="inSrvPrice" type="number" value="11000" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-2 font-mono outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] mb-0.5">Descripción:</label>
+        <input id="inSrvDesc" type="text" placeholder="Ej: Incluye lavado y peinado" class="w-full bg-stone-100 border-2 border-[#111111] rounded-xl px-3 py-2 outline-none" />
+      </div>
+      <button id="btnSaveNewSrv" class="w-full py-3 rounded-2xl bg-[#facc15] text-[#111111] font-extrabold text-xs uppercase comic-btn">Guardar en Nube</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1WAG9Dt9-YQtXHf-R0ZmQDhn-3oXEAMQ",
+      authDomain: "wicz-catalogos.firebaseapp.com",
+      projectId: "wicz-catalogos",
+      storageBucket: "wicz-catalogos.firebasestorage.app",
+      messagingSenderId: "700096451196",
+      appId: "1:700096451196:web:df3a1702fc62a371442ff9",
+      measurementId: "G-PR53M4QSD6"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const BarberCol = db.collection("cat_barberias");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const STORE_SLUG = (urlParams.get("local") || "el-barbero")
+      .trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "el-barbero";
+
+    const $ = id => document.getElementById(id);
+
+    const DEFAULT_STATE = {
+      isAdmin: false,
+      config: {
+        brandName: "EL BARBERO DEL BARRIO",
+        kicker: "🔥 CORTES CON ONDA • DESDE 2015",
+        headline: "¡SALÍ CON UN CORTE DE PELÍCULA!",
+        subtext: "Degradé impecable, arreglo de barba a navaja, buena música y la mejor onda del barrio. ¡Sacá tu turno sin hacer fila!",
+        bgImage: "",
+        overlayOpacity: 45,
+        instagram: "@elbarberodelbarrio",
+        whatsappPhone: "5491168674058",
+        ownerEmail: ""
+      },
+      services: [
+        { id: "s1", name: "Corte Fade / Degradé + Peinado", duration: "45 min", price: 10000, desc: "Low, Mid o High Fade con terminación a navaja y styling." },
+        { id: "s2", name: "Combo Completo: Corte + Barba", duration: "60 min", price: 14000, desc: "El clásico del barrio con toalla caliente y aceite para barba." },
+        { id: "s3", name: "Solo Barba & Perfilado", duration: "30 min", price: 6500, desc: "Marcación prolija a navaja y rebaje." },
+        { id: "s4", name: "Color / Platinado / Claritos", duration: "90 min", price: 24000, desc: "Decoloración cuidada y matizado profesional." }
+      ],
+      gallery: [
+        "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80"
+      ],
+      branches: [
+        { name: "Local Principal", address: "Av. Principal 1240 • Grand Bourg", hours: "Mar a Sáb • 10:00 a 20:30 hs" },
+        { name: "Sucursal Estación", address: "Calle Libertad 485", hours: "Mar a Sáb • 10:30 a 20:00 hs" }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentUser = null;
+
+    function canEdit() {
+      if (!currentUser) return false;
+      const uEm = (currentUser.email || "").toLowerCase();
+      const oEm = (state.config.ownerEmail || "").toLowerCase();
+      if (!oEm) return true;
+      return uEm === oEm;
+    }
+
+    async function loadFromFirestore() {
+      try {
+        const snap = await BarberCol.doc(STORE_SLUG).get();
+        if (snap.exists) {
+          const d = snap.data();
+          if (d.config) state.config = { ...DEFAULT_STATE.config, ...d.config };
+          if (Array.isArray(d.services)) state.services = d.services;
+          if (Array.isArray(d.gallery)) state.gallery = d.gallery;
+          if (Array.isArray(d.branches)) state.branches = d.branches;
+        }
+      } catch (e) {}
+      applyConfigToUI();
+      renderServices();
+      renderGallery();
+      renderBranches();
+    }
+
+    async function saveToFirestore() {
+      if (!currentUser || !canEdit()) return false;
+      if (!state.config.ownerEmail) state.config.ownerEmail = (currentUser.email || "").toLowerCase();
+      try {
+        await BarberCol.doc(STORE_SLUG).set({
+          slug: STORE_SLUG,
+          config: state.config,
+          services: state.services,
+          gallery: state.gallery,
+          branches: state.branches,
+          updatedBy: (currentUser.email || "").toLowerCase(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        return true;
+      } catch (e) {
+        showToast("Error guardando en Firebase");
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const box = $("toastBox");
+      box.innerHTML = `<div class="bg-[#facc15] text-[#111111] px-4 py-2 rounded-2xl text-xs font-extrabold comic-box whitespace-nowrap">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ""; }, 2600);
+    }
+
+    function applyConfigToUI() {
+      const c = state.config;
+      document.title = `${c.brandName} 💈`;
+      $("lblBrandLogo").textContent = c.brandName;
+      $("lblDrawerBrand").textContent = c.brandName;
+      $("lblHeroKicker").textContent = c.kicker;
+      $("lblHeroHeadline").textContent = c.headline;
+      $("lblHeroSubtext").textContent = c.subtext;
+
+      if (c.bgImage && c.bgImage.trim().length > 5) {
+        $("heroBgImage").src = c.bgImage;
+        $("heroBgImage").classList.remove("hidden");
+        $("defaultCartoonScene").classList.add("hidden");
+      } else {
+        $("heroBgImage").classList.add("hidden");
+        $("defaultCartoonScene").classList.remove("hidden");
+      }
+
+      const op = (c.overlayOpacity || 45) / 100;
+      $("heroOverlay").style.background = `linear-gradient(180deg, rgba(17,17,17,${Math.min(0.85, op)}) 0%, rgba(17,17,17,0.12) 45%, rgba(17,17,17,${Math.min(0.95, op + 0.35)}) 100%)`;
+
+      const igClean = c.instagram.startsWith("@") ? c.instagram : `@${c.instagram}`;
+      $("lblDrawerIg").textContent = igClean;
+      $("linkDrawerIg").href = `https://instagram.com/${igClean.replace("@", "")}`;
+    }
+
+    function renderServices() {
+      $("servicesListContainer").innerHTML = state.services.map(s => `
+        <div class="bg-white p-4 rounded-2xl comic-box flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-base sm:text-lg font-extrabold text-[#111111] leading-tight">${s.name}</h3>
+              <span class="text-[10px] font-mono-code bg-[#fef08a] border border-[#111111] px-2 py-0.5 rounded-lg">${s.duration}</span>
+            </div>
+            <p class="text-xs text-stone-600 mt-1">${s.desc || ""}</p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <strong class="font-mono-code text-lg font-black text-[#dc2626]">$${Number(s.price).toLocaleString("es-AR")}</strong>
+            <div class="flex items-center gap-1.5">
+              <button data-id="${s.id}" class="btnBookThisService px-3 py-1 rounded-xl bg-[#facc15] hover:bg-yellow-300 text-[#111111] text-[11px] font-extrabold uppercase border-2 border-[#111111]">Turno</button>
+              ${state.isAdmin ? `<button data-id="${s.id}" class="btnDelService text-rose-600 font-bold text-xs px-1">🗑️</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".btnBookThisService").forEach(btn => btn.addEventListener("click", () => openBookingModal(btn.dataset.id)));
+      document.querySelectorAll(".btnDelService").forEach(btn => btn.addEventListener("click", async () => {
+        state.services = state.services.filter(x => x.id !== btn.dataset.id);
+        await saveToFirestore();
+        renderServices();
+        showToast("Servicio eliminado");
+      }));
+    }
+
+    function renderGallery() {
+      $("galleryGrid").innerHTML = state.gallery.map((src, idx) => `
+        <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-white comic-box">
+          <img src="${src}" class="w-full h-full object-cover" alt="Corte" loading="lazy" />
+          ${state.isAdmin ? `<button data-idx="${idx}" class="btnDelPhoto absolute top-2 right-2 w-8 h-8 rounded-xl bg-rose-500 text-white border-2 border-[#111111] text-xs font-black">✕</button>` : ""}
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".btnDelPhoto").forEach(btn => btn.addEventListener("click", async () => {
+        state.gallery.splice(parseInt(btn.dataset.idx), 1);
+        await saveToFirestore();
+        renderGallery();
+      }));
+    }
+
+    function renderBranches() {
+      $("branchesContainer").innerHTML = state.branches.map(b => `
+        <div class="p-4 rounded-2xl bg-white comic-box space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#111111]">${b.name}</h3>
+            <span class="text-[10px] font-mono-code px-2 py-0.5 rounded-lg bg-[#22c55e] text-[#111111] font-extrabold border border-[#111111]">ABIERTO</span>
+          </div>
+          <p class="text-xs font-semibold text-stone-700">📍 ${b.address}</p>
+          <p class="text-[11px] text-stone-600 font-mono-code">⏰ ${b.hours}</p>
+        </div>
+      `).join("");
+    }
+
+    const menuDrawer = $("menuDrawer");
+    $("btnOpenMenuDrawer").addEventListener("click", () => { menuDrawer.classList.remove("hidden"); menuDrawer.classList.add("flex"); });
+    $("btnCloseMenuDrawer").addEventListener("click", () => menuDrawer.classList.add("hidden"));
+    document.querySelectorAll(".menuNavLink").forEach(link => link.addEventListener("click", () => menuDrawer.classList.add("hidden")));
+
+    function openBookingModal(preselectedServiceId = null) {
+      menuDrawer.classList.add("hidden");
+      $("selBookService").innerHTML = state.services.map(s => `<option value="${s.id}">${s.name} ($${Number(s.price).toLocaleString("es-AR")})</option>`).join("");
+      if (preselectedServiceId) $("selBookService").value = preselectedServiceId;
+      $("selBookBranch").innerHTML = state.branches.map(b => `<option value="${b.name}">${b.name} — ${b.address}</option>`).join("");
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      $("inBookDate").value = tomorrow.toISOString().slice(0, 10);
+      $("modalBooking").classList.remove("hidden"); $("modalBooking").classList.add("flex");
+    }
+
+    $("btnHeroBook").addEventListener("click", () => openBookingModal());
+    $("btnDockBook").addEventListener("click", () => openBookingModal());
+    $("btnDrawerBook").addEventListener("click", () => openBookingModal());
+    $("btnCloseBooking").addEventListener("click", () => $("modalBooking").classList.add("hidden"));
+
+    $("btnSendBookingWhatsApp").addEventListener("click", () => {
+      const srv = state.services.find(s => s.id === $("selBookService").value);
+      const branch = $("selBookBranch").value;
+      const date = $("inBookDate").value;
+      const time = $("selBookTime").value;
+      const client = $("inBookClientName").value.trim() || "Cliente";
+      const phone = (state.config.whatsappPhone || "5491168674058").replace(/[^0-9]/g, "");
+      const msg = `💈 *TURNO • ${state.config.brandName.toUpperCase()}*\n\n👤 *Nombre:* ${client}\n✂️ *Corte:* ${srv ? srv.name : "Corte"}\n📍 *Local:* ${branch}\n📅 *Día:* ${date}\n⏰ *Hora:* ${time}\n\n¡Hola! Te pido este turno. 🙌`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+      $("modalBooking").classList.add("hidden");
+    });
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user || null;
+      state.isAdmin = Boolean(user && canEdit());
+      $("lblAdminBtn").textContent = state.isAdmin ? "Personalizar" : "Editar";
+      $("iconAdminBtn").className = state.isAdmin ? "fa-solid fa-palette mr-1.5 text-orange-600" : "fa-brands fa-google mr-1.5 text-rose-500";
+      $("btnAddService").classList.toggle("hidden", !state.isAdmin);
+      $("btnAddGalleryPhoto").classList.toggle("hidden", !state.isAdmin);
+      renderServices();
+      renderGallery();
+    });
+
+    $("btnToggleAdmin").addEventListener("click", () => {
+      if (state.isAdmin) {
+        openCustomizerModal();
+      } else {
+        $("lblAuthError").textContent = "";
+        $("modalAuth").classList.remove("hidden"); $("modalAuth").classList.add("flex");
+      }
+    });
+
+    $("btnCancelAuth").addEventListener("click", () => $("modalAuth").classList.add("hidden"));
+    $("btnGoogleSignIn").addEventListener("click", async () => {
+      try {
+        const cred = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        currentUser = cred.user;
+        if (!canEdit()) {
+          await auth.signOut();
+          currentUser = null;
+          $("lblAuthError").textContent = "Esta barbería ya pertenece a otra cuenta.";
+          return;
+        }
+        $("modalAuth").classList.add("hidden");
+        openCustomizerModal();
+      } catch (e) {
+        $("lblAuthError").textContent = "No se pudo iniciar sesión con Google.";
+      }
+    });
+
+    function openCustomizerModal() {
+      const c = state.config;
+      $("inCfgBgUrl").value = c.bgImage || "";
+      $("inCfgOverlay").value = c.overlayOpacity || 45;
+      $("lblOverlayOpacity").textContent = `${c.overlayOpacity || 45}%`;
+      $("inCfgBrand").value = c.brandName;
+      $("inCfgIg").value = c.instagram;
+      $("inCfgHeadline").value = c.headline;
+      $("inCfgSubtext").value = c.subtext;
+      $("inCfgPhone").value = c.whatsappPhone;
+      $("modalCustomizer").classList.remove("hidden"); $("modalCustomizer").classList.add("flex");
+    }
+
+    $("btnCloseCustomizer").addEventListener("click", () => $("modalCustomizer").classList.add("hidden"));
+    $("btnLogoutBarber").addEventListener("click", async () => {
+      await auth.signOut();
+      $("modalCustomizer").classList.add("hidden");
+      showToast("Sesión cerrada");
+    });
+    $("inCfgOverlay").addEventListener("input", e => { $("lblOverlayOpacity").textContent = `${e.target.value}%`; });
+
+    $("btnCopyBarberLink").addEventListener("click", () => {
+      const link = `${window.location.origin}${window.location.pathname}?local=${encodeURIComponent(STORE_SLUG)}`;
+      navigator.clipboard?.writeText(link);
+      showToast("🔗 Enlace copiado para tus clientes");
+    });
+
+    $("inHeroBgUpload").addEventListener("change", function(e) {
+      const file = e.target.files[0]; if (!file) return;
+      showToast("Cargando caricatura...");
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 1000;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          $("inCfgBgUrl").value = canvas.toDataURL("image/jpeg", 0.72);
+          showToast("¡Caricatura lista! Tocá Guardar");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("btnSaveCustomizer").addEventListener("click", async () => {
+      state.config.bgImage = $("inCfgBgUrl").value.trim();
+      state.config.overlayOpacity = parseInt($("inCfgOverlay").value) || 45;
+      state.config.brandName = $("inCfgBrand").value.trim() || "EL BARBERO DEL BARRIO";
+      state.config.instagram = $("inCfgIg").value.trim() || "@elbarberodelbarrio";
+      state.config.headline = $("inCfgHeadline").value.trim();
+      state.config.subtext = $("inCfgSubtext").value.trim();
+      state.config.whatsappPhone = $("inCfgPhone").value.trim() || "5491168674058";
+      if (await saveToFirestore()) {
+        applyConfigToUI();
+        $("modalCustomizer").classList.add("hidden");
+        showToast("☁️ ¡Barbería actualizada en la nube!");
+      }
+    });
+
+    $("btnResetAll").addEventListener("click", async () => {
+      state.config = { ...DEFAULT_STATE.config, ownerEmail: state.config.ownerEmail };
+      state.services = [...DEFAULT_STATE.services];
+      state.gallery = [...DEFAULT_STATE.gallery];
+      if (await saveToFirestore()) {
+        applyConfigToUI(); renderServices(); renderGallery(); renderBranches();
+        $("modalCustomizer").classList.add("hidden");
+        showToast("Diseño original restaurado");
+      }
+    });
+
+    $("btnAddService").addEventListener("click", () => { $("modalNewService").classList.remove("hidden"); $("modalNewService").classList.add("flex"); });
+    $("btnCloseNewSrv").addEventListener("click", () => $("modalNewService").classList.add("hidden"));
+    $("btnSaveNewSrv").addEventListener("click", async () => {
+      const name = $("inSrvName").value.trim(); if (!name) return;
+      state.services.push({
+        id: `s-${Date.now()}`,
+        name,
+        duration: $("inSrvDuration").value.trim() || "45 min",
+        price: parseFloat($("inSrvPrice").value) || 10000,
+        desc: $("inSrvDesc").value.trim()
+      });
+      if (await saveToFirestore()) {
+        renderServices(); $("modalNewService").classList.add("hidden");
+        showToast("☁️ Corte agregado");
+      }
+    });
+
+    $("inGalleryUpload").addEventListener("change", function(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 700;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          state.gallery.unshift(canvas.toDataURL("image/jpeg", 0.72));
+          if (await saveToFirestore()) {
+            renderGallery();
+            showToast("☁️ Foto agregada a la galería");
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromFirestore();
+    });
+  </script>
+</body>
+</html>
