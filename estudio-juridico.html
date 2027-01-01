@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Dr. Martín Valenzuela • Abogado • Derecho de Familia & Laboral</title>
+
+  <!-- Firebase SDKs (Compat 10.12.2) conectados a wicz-catalogos -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Google Fonts: Tipografía Editorial Jurídica + Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #08111e;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-serif-legal {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .navy-grid-bg {
+      background-color: #08111e;
+      background-image:
+        linear-gradient(to right, rgba(201, 169, 97, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(201, 169, 97, 0.05) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+
+    .wa-green-btn {
+      background-color: #16a34a;
+      transition: all 0.16s ease;
+    }
+    .wa-green-btn:hover {
+      background-color: #15803d;
+    }
+    .wa-green-btn:active {
+      transform: scale(0.98);
+    }
+
+    .touch-btn {
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+
+<body class="relative">
+
+  <!-- CABECERA FIJA CON MONOGRAMA CLÁSICO + INICIO + GOOGLE AUTH -->
+  <header class="sticky top-0 z-40 bg-[#08111e]/95 backdrop-blur-md border-b border-white/10 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <a href="#inicio" class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2.5">
+          <svg width="36" height="36" viewBox="0 0 44 44" fill="none" class="shrink-0">
+            <rect x="4" y="5" width="12" height="2.5" fill="#c9a961"/>
+            <rect x="5.5" y="8.5" width="2" height="27" fill="#c9a961"/>
+            <rect x="9" y="8.5" width="2" height="27" fill="#c9a961"/>
+            <rect x="12.5" y="8.5" width="2" height="27" fill="#c9a961"/>
+            <rect x="4" y="36.5" width="12" height="2.5" fill="#c9a961"/>
+            <text id="svgMonogramLetter" x="21" y="34" fill="#c9a961" font-family="Cormorant Garamond, Georgia, serif" font-size="31" font-weight="700">V</text>
+          </svg>
+          <div class="h-8 w-[1px] bg-[#c9a961]/40"></div>
+          <div class="leading-tight truncate">
+            <span id="lblHeaderName" class="font-serif-legal text-sm sm:text-base tracking-[0.14em] text-white uppercase block">
+              MARTÍN<br>VALENZUELA
+            </span>
+            <span id="lblHeaderRole" class="text-[8px] tracking-[0.35em] text-[#c9a961] font-bold uppercase block mt-0.5">
+              ABOGADO
+            </span>
+          </div>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <a href="index.html" class="touch-btn h-9 w-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 text-xs" title="Volver a la Vitrina">
+          <i class="fa-solid fa-house"></i>
+        </a>
+
+        <button id="btnToggleEdit" class="touch-btn h-9 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-[#c9a961]/40 text-[#c9a961] text-[11px] font-bold">
+          <i id="iconEditBtn" class="fa-brands fa-google mr-1.5"></i>
+          <span id="lblEditBtn">Editar</span>
+        </button>
+
+        <button id="btnOpenMenu" class="touch-btn w-10 h-10 rounded-lg text-white hover:bg-white/10 flex flex-col items-center justify-center gap-1.5" aria-label="Abrir Menú">
+          <span class="w-6 h-[1.5px] bg-white block"></span>
+          <span class="w-6 h-[1.5px] bg-white block"></span>
+          <span class="w-6 h-[1.5px] bg-white block"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PORTADA HERO -->
+  <section id="inicio" class="relative min-h-[100dvh] flex flex-col justify-between overflow-hidden">
+    <img
+      id="heroPortraitImg"
+      src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=1200&q=85"
+      alt="Abogado Titular"
+      class="absolute inset-0 w-full h-[84vh] object-cover object-top"
+    />
+    <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(8,17,30,0.18) 0%, rgba(8,17,30,0.02) 45%, rgba(8,17,30,0.85) 66%, rgba(8,17,30,0.98) 80%, #08111e 100%);"></div>
+
+    <div class="relative z-10 max-w-2xl mx-auto w-full px-3 pt-[58vh] pb-10 flex-1 flex flex-col justify-end text-center">
+      <div class="flex items-center justify-center gap-2 mb-3">
+        <span class="w-4 h-[1px] bg-[#c9a961]"></span>
+        <span id="lblHeroKicker" class="text-[10px] sm:text-xs font-bold tracking-[0.20em] text-[#c9a961] uppercase">
+          SEPARACIONES, CONFLICTOS Y MEDIDAS URGENTES
+        </span>
+      </div>
+
+      <h1 id="lblHeroTitle" class="text-[34px] sm:text-5xl font-extrabold text-white leading-[1.1] tracking-tight w-full">
+        Resolvé tu divorcio con claridad y estrategia
+      </h1>
+
+      <p id="lblHeroGoldSubtitle" class="text-2xl sm:text-3xl font-bold text-[#c9a961] mt-2 leading-tight">
+        Protegemos tu tranquilidad
+      </p>
+
+      <p id="lblHeroDesc" class="text-xs sm:text-sm text-slate-300 mt-4 max-w-md mx-auto leading-relaxed">
+        Te acompañamos en divorcios, alimentos, régimen de comunicación, perimetrales y conflictos familiares complejos.
+      </p>
+
+      <div class="grid grid-cols-2 gap-y-5 gap-x-4 max-w-sm mx-auto w-full mt-7 text-center">
+        <div class="space-y-1.5">
+          <i class="fa-regular fa-handshake text-xl text-slate-300"></i>
+          <span class="block text-[11px] font-semibold text-slate-200 leading-tight">Trato humano<br>y cercano</span>
+        </div>
+        <div class="space-y-1.5">
+          <i class="fa-solid fa-chess text-xl text-slate-300"></i>
+          <span class="block text-[11px] font-semibold text-slate-200 leading-tight">Estrategia<br>y compromiso</span>
+        </div>
+        <div class="space-y-1.5">
+          <i class="fa-solid fa-award text-xl text-slate-300"></i>
+          <span class="block text-[11px] font-semibold text-slate-200 leading-tight"><span id="lblYearsMetric1">25</span> años de<br>trayectoria</span>
+        </div>
+        <div class="space-y-1.5">
+          <i class="fa-solid fa-lock text-xl text-slate-300"></i>
+          <span class="block text-[11px] font-semibold text-slate-200 leading-tight">Confidencialidad<br>total</span>
+        </div>
+      </div>
+
+      <div class="mt-8 space-y-3 max-w-md mx-auto w-full">
+        <a href="#secFormulario" class="wa-green-btn w-full py-3.5 px-5 rounded-lg text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>Quiero consultar mi caso</span>
+        </a>
+
+        <a id="btnCallNow" href="tel:+5491155550192" class="w-full py-3.5 px-5 rounded-lg bg-transparent hover:bg-white/5 border border-white/25 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-phone text-xs"></i>
+          <span>Llamar ahora</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GARANTÍAS -->
+  <section class="bg-[#0b1626] border-t border-white/10 px-5 py-10">
+    <div class="max-w-2xl mx-auto divide-y divide-white/10 text-center">
+      <div class="pb-7 space-y-2">
+        <div class="w-11 h-11 rounded-lg bg-white/[0.04] border border-white/10 mx-auto flex items-center justify-center text-[#c9a961]">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="text-sm font-bold text-white">Confidencialidad absoluta</h3>
+        <p class="text-xs text-slate-400">Tu información está segura.</p>
+      </div>
+
+      <div class="py-7 space-y-2">
+        <div class="w-11 h-11 rounded-lg bg-white/[0.04] border border-white/10 mx-auto flex items-center justify-center text-[#c9a961]">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h3 class="text-sm font-bold text-white">Respuesta rápida y directa</h3>
+        <p class="text-xs text-slate-400">Te respondo personalmente.</p>
+      </div>
+
+      <div class="py-7 space-y-2">
+        <div class="w-11 h-11 rounded-lg bg-white/[0.04] border border-white/10 mx-auto flex items-center justify-center text-[#c9a961]">
+          <i class="fa-solid fa-dollar-sign"></i>
+        </div>
+        <h3 class="text-sm font-bold text-white">Honorarios claros y accesibles</h3>
+        <p class="text-xs text-slate-400">Transparencia desde el primer contacto.</p>
+      </div>
+
+      <div class="pt-7 flex items-center justify-center gap-4 text-left max-w-xs mx-auto">
+        <strong id="lblYearsMetric2" class="text-4xl font-extrabold text-white">25</strong>
+        <span class="text-xs text-slate-400 leading-snug">
+          años de trayectoria en divorcios y conflictos familiares.
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE MÍ -->
+  <section id="secSobreMi" class="bg-white text-[#0f172a] px-5 py-14">
+    <div class="max-w-2xl mx-auto space-y-6">
+      <div class="text-center space-y-3">
+        <span class="text-[10px] font-bold tracking-[0.25em] text-[#c9a961] uppercase block">SOBRE MÍ</span>
+        <h2 id="lblAboutHeadline" class="font-serif-legal text-3xl sm:text-4xl font-semibold text-[#0f172a] leading-tight">
+          Abogado, mediador y <em class="italic text-[#b08d44] font-normal">docente universitario</em>
+        </h2>
+        <p id="lblAboutBio" class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">
+          Destrabo situaciones complejas con experiencia, negociación y un enfoque práctico. Como ex Director de Mediación Civil y Familiar, acompaño a personas que necesitan claridad y respaldo en los momentos más difíciles.
+        </p>
+      </div>
+
+      <ul class="space-y-3 max-w-md mx-auto text-xs sm:text-sm text-slate-700 pt-2">
+        <li class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
+          <span><strong>Ex Director de Mediación Civil</strong> — Cámara de Apelaciones</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
+          <span><strong><span id="lblYearsMetric3">25</span> años de trayectoria</strong> en divorcios y conflictos familiares complejos</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
+          <span>Especialista en divorcios, alimentos, perimetrales y régimen de comunicación</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
+          <span>Atención directa, sin intermediarios</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
+          <span>Confidencialidad garantizada en cada caso</span>
+        </li>
+      </ul>
+
+      <div class="grid grid-cols-2 border border-slate-200 rounded-xl overflow-hidden max-w-md mx-auto mt-6 bg-slate-50/60 text-center">
+        <div class="p-6 border-r border-b border-slate-200">
+          <strong id="lblYearsMetric4" class="font-serif-legal text-3xl text-[#0f172a] block">25</strong>
+          <span class="text-[11px] text-slate-500 mt-1 block">años de trayectoria</span>
+        </div>
+        <div class="p-6 border-b border-slate-200">
+          <strong class="font-serif-legal text-3xl text-[#0f172a] block">100%</strong>
+          <span class="text-[11px] text-slate-500 mt-1 block">Confidencialidad garantizada</span>
+        </div>
+        <div class="p-6 border-r border-slate-200">
+          <strong id="lblCoverageZone" class="font-serif-legal text-2xl text-[#0f172a] block">CABA</strong>
+          <span class="text-xs text-slate-600 block">y GBA</span>
+          <span class="text-[10px] text-slate-400 mt-1 block">Zona de cobertura</span>
+        </div>
+        <div class="p-6">
+          <strong class="font-serif-legal text-2xl text-[#0f172a] block">Consulta</strong>
+          <span class="text-xs text-slate-600 block">gratuita</span>
+          <span class="text-[10px] text-slate-400 mt-1 block">Primera orientación sin cargo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÁREAS DE PRÁCTICA -->
+  <section id="secAreas" class="bg-[#f8fafc] text-[#0f172a] px-5 py-14 border-t border-slate-200">
+    <div class="max-w-2xl mx-auto space-y-6">
+      <div class="text-center">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f172a]">
+          ¿En qué <span class="text-[#b08d44]">puedo ayudarte?</span>
+        </h2>
+      </div>
+
+      <div id="practiceAreasContainer" class="space-y-4 max-w-md mx-auto"></div>
+
+      <div class="max-w-md mx-auto bg-[#08111e] text-white rounded-xl p-6 text-center space-y-4 shadow-lg mt-6">
+        <span class="text-[10px] font-bold tracking-[0.22em] text-[#c9a961] uppercase block">CONTANOS TU CASO</span>
+        <h3 class="text-xl font-extrabold leading-snug">Escribime y te respondo a la brevedad</h3>
+        <a href="#secFormulario" class="wa-green-btn w-full py-3.5 px-5 rounded-lg text-white font-bold text-xs flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Consultar por WhatsApp</span>
+        </a>
+        <p class="text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-lock text-[#c9a961] text-[10px]"></i>
+          <span>Tus datos están protegidos. Este formulario es confidencial.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULARIO DE CONSULTA -->
+  <section id="secFormulario" class="navy-grid-bg text-white px-5 py-14 border-t border-white/10">
+    <div class="max-w-md mx-auto space-y-6">
+      <div class="text-center space-y-2.5">
+        <span class="text-[10px] font-bold tracking-[0.25em] text-[#c9a961] uppercase block">CONSULTA SIN COMPROMISO</span>
+        <h2 class="font-serif-legal text-3xl sm:text-4xl text-white">
+          Contanos qué <em class="italic text-[#c9a961] font-normal">está pasando</em>
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Cada caso es único. Completá el formulario para que pueda entender tu situación y darte una primera orientación clara y personalizada.
+        </p>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="flex items-start gap-2.5">
+          <i class="fa-solid fa-lock text-emerald-500 mt-0.5"></i>
+          <span><strong>Confidencialidad absoluta.</strong> <span class="text-slate-300">Tu información está 100% protegida.</span></span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <i class="fa-solid fa-bolt text-emerald-500 mt-0.5"></i>
+          <span><strong>Respuesta directa.</strong> <span class="text-slate-300">Te respondo personalmente a la brevedad.</span></span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <i class="fa-solid fa-hand-holding-dollar text-emerald-500 mt-0.5"></i>
+          <span><strong>Primera orientación gratuita.</strong> <span class="text-slate-300">Sin compromiso ni costo inicial.</span></span>
+        </div>
+      </div>
+
+      <blockquote class="p-4 bg-white/[0.03] border-l-2 border-[#c9a961] space-y-2">
+        <p class="font-serif-legal italic text-sm sm:text-base text-slate-200 leading-relaxed">
+          "Cuanto antes ordenes la situación, más posibilidades hay de protegerte y encontrar una solución conveniente."
+        </p>
+        <footer id="lblQuoteAuthor" class="text-[10px] font-bold tracking-[0.18em] text-[#c9a961] uppercase">
+          — DR. MARTÍN VALENZUELA
+        </footer>
+      </blockquote>
+
+      <form id="consultForm" class="bg-white/[0.03] border border-white/10 rounded-xl p-4 space-y-3 text-xs" onsubmit="return false;">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Tu nombre o iniciales</label>
+          <input id="inFormName" type="text" placeholder="Ej: Laura M." class="w-full bg-[#060d17] border border-white/15 focus:border-[#c9a961] rounded-lg px-3 py-2.5 text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Tema de consulta</label>
+          <select id="inFormTopic" class="w-full bg-[#060d17] border border-white/15 focus:border-[#c9a961] rounded-lg px-3 py-2.5 text-white outline-none">
+            <option value="Divorcio / Separación">Divorcio / Separación</option>
+            <option value="Cuota Alimentaria / Régimen de Comunicación">Cuota Alimentaria / Régimen de Comunicación</option>
+            <option value="Medidas Urgentes / Perimetral">Medidas Urgentes / Perimetral</option>
+            <option value="Sucesión / División de Bienes">Sucesión / División de Bienes</option>
+            <option value="Despido / Reclamo Laboral">Despido / Reclamo Laboral</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Contame brevemente tu situación</label>
+          <textarea id="inFormDetails" rows="3" placeholder="Escribí aquí los detalles principales de tu consulta..." class="w-full bg-[#060d17] border border-white/15 focus:border-[#c9a961] rounded-lg px-3 py-2 text-white outline-none"></textarea>
+        </div>
+
+        <button id="btnSubmitLegalForm" type="button" class="wa-green-btn w-full py-3.5 px-4 rounded-lg text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Enviar consulta por WhatsApp</span>
+        </button>
+
+        <p class="text-[10px] text-slate-400 flex items-center justify-center gap-1.5 pt-1">
+          <i class="fa-solid fa-lock text-[#c9a961]"></i>
+          <span>Tu consulta será tratada con absoluta confidencialidad</span>
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- PREGUNTAS FRECUENTES -->
+  <section id="secFaq" class="bg-white text-[#0f172a] px-5 py-14">
+    <div class="max-w-md mx-auto space-y-6">
+      <div class="text-center space-y-2">
+        <span class="text-[10px] font-bold tracking-[0.25em] text-[#c9a961] uppercase block">PREGUNTAS FRECUENTES</span>
+        <h2 class="font-serif-legal text-3xl sm:text-4xl text-[#0f172a]">
+          Lo que más <em class="italic text-[#b08d44] font-normal">nos preguntan</em>
+        </h2>
+      </div>
+
+      <div id="faqAccordionContainer" class="divide-y divide-slate-200 border-t border-b border-slate-200"></div>
+    </div>
+  </section>
+
+  <!-- BANNER CIERRE -->
+  <section class="navy-grid-bg text-white px-5 py-14 text-center border-t border-white/10">
+    <div class="max-w-md mx-auto space-y-4">
+      <span class="text-[10px] font-bold tracking-[0.25em] text-[#c9a961] uppercase block">TU TRANQUILIDAD ES EL PRIMER PASO</span>
+      <h2 class="font-serif-legal text-3xl sm:text-4xl text-white leading-tight">
+        Desactivá el conflicto <em class="italic text-[#c9a961] font-normal">sin agravarlo.</em>
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Muchas situaciones se ordenan antes de llegar a un desgaste mayor. Cuanto antes actúes, más posibilidades habrá para protegerte y encontrar una solución clara.
+      </p>
+      <p class="font-serif-legal italic text-xs text-slate-400">
+        Consultá de manera confidencial y sin compromiso.
+      </p>
+      <div class="pt-2">
+        <a href="#secFormulario" class="wa-green-btn w-full py-3.5 px-5 rounded-lg text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-lg">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Empezá a resolverlo</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#050b14] text-slate-400 px-5 py-12 text-center border-t border-white/10 space-y-4">
+    <div class="inline-flex items-center gap-2.5 justify-center">
+      <svg width="34" height="34" viewBox="0 0 44 44" fill="none">
+        <rect x="4" y="5" width="12" height="2.5" fill="#c9a961"/>
+        <rect x="5.5" y="8.5" width="2" height="27" fill="#c9a961"/>
+        <rect x="9" y="8.5" width="2" height="27" fill="#c9a961"/>
+        <rect x="12.5" y="8.5" width="2" height="27" fill="#c9a961"/>
+        <rect x="4" y="36.5" width="12" height="2.5" fill="#c9a961"/>
+        <text id="svgFooterMonogram" x="21" y="34" fill="#c9a961" font-family="Cormorant Garamond, Georgia, serif" font-size="31" font-weight="700">V</text>
+      </svg>
+      <div class="h-8 w-[1px] bg-[#c9a961]/40"></div>
+      <div class="text-left leading-tight">
+        <span id="lblFooterName" class="font-serif-legal text-sm tracking-[0.14em] text-white uppercase block">
+          MARTÍN<br>VALENZUELA
+        </span>
+        <span class="text-[8px] tracking-[0.35em] text-[#c9a961] font-bold uppercase block mt-0.5">
+          ABOGADO
+        </span>
+      </div>
+    </div>
+
+    <div class="space-y-1.5 text-xs pt-2">
+      <p id="lblFooterMatricula" class="font-bold text-white">Dr. Martín Valenzuela — Abogado — T°82 F°410 CPACF</p>
+      <p id="lblFooterAddress">Av. Santa Fe 2450, Piso 6 — CABA</p>
+      <p id="lblFooterPhoneText">WhatsApp 011 15 5555-0192</p>
+      <p id="lblFooterEmail">consultas@estudiovalenzuela-demo.com.ar</p>
+    </div>
+
+    <p class="text-[11px] text-slate-500 pt-2">
+      © 2026 <span id="lblFooterCopy">Estudio Jurídico Valenzuela</span> • Todos los derechos reservados
+    </p>
+  </footer>
+
+  <!-- BOTONES FLOTANTES -->
+  <div class="fixed bottom-4 right-4 z-40 flex flex-col items-center gap-2.5">
+    <a href="#inicio" class="w-10 h-10 rounded-full bg-[#0f1d33] border border-white/20 text-[#c9a961] shadow-lg flex items-center justify-center hover:bg-[#162947] transition" aria-label="Subir">
+      <i class="fa-solid fa-chevron-up text-xs"></i>
+    </a>
+    <a href="#secFormulario" class="w-12 h-12 rounded-full bg-[#22c55e] hover:bg-green-500 text-white shadow-xl flex items-center justify-center transition" aria-label="WhatsApp">
+      <i class="fa-brands fa-whatsapp text-2xl"></i>
+    </a>
+  </div>
+
+  <!-- MENÚ DESPLEGABLE PANTALLA COMPLETA -->
+  <div id="menuDrawer" class="fixed inset-0 z-50 bg-[#08111e] hidden flex-col justify-between p-6">
+    <div class="flex justify-end max-w-2xl mx-auto w-full">
+      <button id="btnCloseMenu" class="touch-btn w-10 h-10 text-white text-xl">✕</button>
+    </div>
+
+    <div class="max-w-md mx-auto w-full text-center space-y-6 my-auto">
+      <div class="inline-flex items-center gap-2.5 justify-center">
+        <svg width="36" height="36" viewBox="0 0 44 44" fill="none">
+          <rect x="4" y="5" width="12" height="2.5" fill="#c9a961"/>
+          <rect x="5.5" y="8.5" width="2" height="27" fill="#c9a961"/>
+          <rect x="9" y="8.5" width="2" height="27" fill="#c9a961"/>
+          <rect x="12.5" y="8.5" width="2" height="27" fill="#c9a961"/>
+          <rect x="4" y="36.5" width="12" height="2.5" fill="#c9a961"/>
+          <text id="svgDrawerMonogram" x="21" y="34" fill="#c9a961" font-family="Cormorant Garamond, Georgia, serif" font-size="31" font-weight="700">V</text>
+        </svg>
+        <div class="h-8 w-[1px] bg-[#c9a961]/40"></div>
+        <div class="text-left leading-tight">
+          <span id="lblDrawerName" class="font-serif-legal text-sm tracking-[0.14em] text-white uppercase block">
+            MARTÍN<br>VALENZUELA
+          </span>
+          <span class="text-[8px] tracking-[0.35em] text-[#c9a961] font-bold uppercase block mt-0.5">
+            ABOGADO
+          </span>
+        </div>
+      </div>
+
+      <nav class="divide-y divide-white/10 border-t border-b border-white/10 text-xs font-semibold tracking-[0.22em] uppercase">
+        <a href="#inicio" class="drawerLink block py-4 text-slate-200 hover:text-[#c9a961]">INICIO</a>
+        <a href="#secSobreMi" class="drawerLink block py-4 text-slate-200 hover:text-[#c9a961]">SOBRE MÍ</a>
+        <a href="#secAreas" class="drawerLink block py-4 text-slate-200 hover:text-[#c9a961]">ÁREAS DE PRÁCTICA</a>
+        <a href="#secFormulario" class="drawerLink block py-4 text-slate-200 hover:text-[#c9a961]">ASÍ TE AYUDARÉ</a>
+        <a href="#secFaq" class="drawerLink block py-4 text-slate-200 hover:text-[#c9a961]">PREGUNTAS FRECUENTES</a>
+      </nav>
+
+      <a href="#secFormulario" class="drawerLink wa-green-btn w-full py-3.5 px-5 rounded-lg text-white font-bold text-xs tracking-[0.16em] uppercase flex items-center justify-center gap-2">
+        <i class="fa-brands fa-whatsapp text-base"></i>
+        <span>CONSULTÁ POR WHATSAPP</span>
+      </a>
+    </div>
+
+    <div class="h-6"></div>
+  </div>
+
+  <!-- MODAL GOOGLE AUTH PARA EDICIÓN -->
+  <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-[#0b1626] border border-[#c9a961]/40 w-full max-w-xs rounded-2xl p-5 space-y-3 text-center" onclick="event.stopPropagation()">
+      <h3 class="font-serif-legal text-2xl text-white">Editar Estudio Jurídico</h3>
+      <p class="text-[11px] text-slate-400">Iniciá sesión con tu cuenta de Google para personalizar foto, datos y WhatsApp.</p>
+      <button id="btnGoogleSignIn" type="button" class="touch-btn w-full rounded-xl bg-white hover:bg-slate-100 text-[#08111e] font-extrabold text-xs py-3 flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-rose-500"></i>
+        <span>Continuar con Google</span>
+      </button>
+      <p id="lblAuthError" class="text-[10px] font-bold text-rose-400 min-h-[14px]"></p>
+      <button id="btnCancelAuth" class="touch-btn w-full rounded-xl bg-white/10 text-slate-300 font-bold text-xs">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL EDITOR -->
+  <div id="modalEditor" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="bg-[#0b1626] border border-[#c9a961]/40 w-full max-w-md rounded-2xl p-4 flex flex-col justify-between max-h-[92vh] overflow-y-auto text-xs" onclick="event.stopPropagation()">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-white/10">
+          <h3 class="font-bold text-[#c9a961] uppercase tracking-wider">Personalizar Estudio</h3>
+          <button id="btnCloseEditor" class="text-slate-400 text-sm">✕</button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-[#c9a961]">Foto Retrato de Portada</span>
+            <label class="px-2.5 py-1 rounded bg-[#c9a961] text-[#08111e] font-extrabold text-[10px] cursor-pointer">
+              Subir Foto
+              <input type="file" id="inPortraitUpload" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <input id="inCfgPortraitUrl" type="url" placeholder="https://..." class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white text-[11px] outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Nombre y Apellido:</label>
+            <input id="inCfgFullName" type="text" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Inicial Monograma:</label>
+            <input id="inCfgInitial" type="text" maxlength="2" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-[#c9a961] font-bold outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Años Trayectoria:</label>
+            <input id="inCfgYears" type="number" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-emerald-400 mb-0.5">WhatsApp (549...):</label>
+            <input id="inCfgWaPhone" type="text" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-emerald-300 font-bold outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-0.5">Matrícula y Colegio:</label>
+          <input id="inCfgMatricula" type="text" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-0.5">Dirección del Estudio:</label>
+          <input id="inCfgAddress" type="text" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-0.5">Correo Electrónico:</label>
+          <input id="inCfgEmail" type="email" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] text-[#c9a961] mb-0.5">Título Principal de Portada:</label>
+          <input id="inCfgHeroTitle" type="text" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-0.5">Descripción de Portada:</label>
+          <textarea id="inCfgHeroDesc" rows="2" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-0.5">Biografía (Sobre mí):</label>
+          <textarea id="inCfgAboutBio" rows="2" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-0.5">Zona de Cobertura:</label>
+          <input id="inCfgCoverage" type="text" placeholder="Ej: CABA" class="w-full bg-[#060d17] border border-white/15 rounded-lg px-2.5 py-1.5 text-white outline-none" />
+        </div>
+
+        <button id="btnCopyLegalLink" type="button" class="touch-btn w-full rounded-lg bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-bold gap-1.5">
+          <i class="fa-solid fa-link"></i> Copiar enlace público del estudio
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mt-4 pt-2 border-t border-white/10">
+        <button id="btnLogoutLegal" class="touch-btn rounded-lg bg-white/10 text-rose-400 font-bold">Salir</button>
+        <button id="btnResetLegal" class="touch-btn rounded-lg bg-white/10 text-slate-300 font-bold">↺ Base</button>
+        <button id="btnSaveLegal" class="touch-btn rounded-lg bg-[#c9a961] text-[#08111e] font-extrabold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1WAG9Dt9-YQtXHf-R0ZmQDhn-3oXEAMQ",
+      authDomain: "wicz-catalogos.firebaseapp.com",
+      projectId: "wicz-catalogos",
+      storageBucket: "wicz-catalogos.firebasestorage.app",
+      messagingSenderId: "700096451196",
+      appId: "1:700096451196:web:df3a1702fc62a371442ff9",
+      measurementId: "G-PR53M4QSD6"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const LegalCol = db.collection("cat_estudios_juridicos");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const STUDIO_SLUG = (urlParams.get("local") || "estudio-valenzuela")
+      .trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "estudio-valenzuela";
+
+    const $ = id => document.getElementById(id);
+
+    const DEFAULT_LEGAL_DATA = {
+      config: {
+        fullName: "Martín Valenzuela",
+        initial: "V",
+        portraitUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=1200&q=85",
+        years: 25,
+        heroTitle: "Resolvé tu divorcio con claridad y estrategia",
+        heroDesc: "Te acompañamos en divorcios, alimentos, régimen de comunicación, perimetrales y conflictos familiares complejos.",
+        aboutBio: "Destrabo situaciones complejas con experiencia, negociación y un enfoque práctico. Como ex Director de Mediación Civil y Familiar, acompaño a personas que necesitan claridad y respaldo en los momentos más difíciles.",
+        coverageZone: "CABA",
+        whatsappPhone: "5491155550192",
+        displayPhone: "011 15 5555-0192",
+        matricula: "Dr. Martín Valenzuela — Abogado — T°82 F°410 CPACF",
+        address: "Av. Santa Fe 2450, Piso 6 — CABA",
+        email: "consultas@estudiovalenzuela-demo.com.ar",
+        ownerEmail: ""
+      },
+      areas: [
+        { icon: "fa-solid fa-users", title: "Divorcios conflictivos", desc: "Separaciones complejas, disputas por hijos, alimentos y régimen de comunicación." },
+        { icon: "fa-solid fa-shield-halved", title: "Violencia y hostigamiento", desc: "Medidas de protección, denuncias, defensa y acompañamiento en situaciones sensibles." },
+        { icon: "fa-solid fa-gavel", title: "Perimetrales y medidas urgentes", desc: "Actuamos rápido para frenar maltrato, acoso o presión emocional cuando el tiempo importa." },
+        { icon: "fa-solid fa-child-reaching", title: "Conflictos familiares", desc: "Sucesiones, acuerdos familiares, cuidado personal, división de bienes." },
+        { icon: "fa-solid fa-briefcase", title: "Despidos y laboral", desc: "Reclamos laborales, despidos injustificados, indemnizaciones y negociaciones." }
+      ],
+      faqs: [
+        { q: "¿Cómo me pueden ayudar?", a: "Analizamos tu situación puntual desde la primera consulta para trazar una estrategia legal clara, priorizando acuerdos rápidos cuando convienen o presentando medidas urgentes ante el juzgado." },
+        { q: "¿Estoy a tiempo de resolver esta situación?", a: "Sí. Incluso si ya recibiste una notificación, carta documento o existe un conflicto avanzado, siempre existen herramientas legales para ordenar el escenario y defender tu patrimonio." },
+        { q: "¿Puedo consultar online?", a: "Por supuesto. Atendemos tanto de manera presencial en nuestro estudio como por videollamada o WhatsApp para clientes de todo el país." },
+        { q: "¿Cuál es el costo de una consulta?", a: "La primera orientación por WhatsApp o formulario es sin cargo ni compromiso, para escuchar tu caso y explicarte con total transparencia los pasos a seguir." }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_LEGAL_DATA));
+    let currentUser = null;
+
+    function showToast(msg) {
+      const box = $("toastBox");
+      box.innerHTML = `<div class="bg-[#0b1626] text-[#c9a961] border border-[#c9a961]/40 px-4 py-2 rounded-full text-xs font-bold shadow-xl">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ""; }, 2600);
+    }
+
+    function canEdit() {
+      if (!currentUser) return false;
+      const uEm = (currentUser.email || "").toLowerCase();
+      const oEm = (state.config.ownerEmail || "").toLowerCase();
+      if (!oEm) return true;
+      return uEm === oEm;
+    }
+
+    async function loadFromFirestore() {
+      try {
+        const snap = await LegalCol.doc(STUDIO_SLUG).get();
+        if (snap.exists) {
+          const d = snap.data();
+          if (d.config) state.config = { ...DEFAULT_LEGAL_DATA.config, ...d.config };
+        }
+      } catch (e) {}
+      applyConfig();
+    }
+
+    async function saveToFirestore() {
+      if (!currentUser || !canEdit()) return false;
+      if (!state.config.ownerEmail) state.config.ownerEmail = (currentUser.email || "").toLowerCase();
+      try {
+        await LegalCol.doc(STUDIO_SLUG).set({
+          slug: STUDIO_SLUG,
+          config: state.config,
+          updatedBy: (currentUser.email || "").toLowerCase(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        return true;
+      } catch (e) {
+        showToast("Error guardando en Firebase");
+        return false;
+      }
+    }
+
+    function applyConfig() {
+      const c = state.config;
+      const parts = c.fullName.trim().split(" ");
+      const formattedTwoLines = parts.length > 1
+        ? `${parts[0].toUpperCase()}<br>${parts.slice(1).join(" ").toUpperCase()}`
+        : c.fullName.toUpperCase();
+
+      $("lblHeaderName").innerHTML = formattedTwoLines;
+      $("lblFooterName").innerHTML = formattedTwoLines;
+      $("lblDrawerName").innerHTML = formattedTwoLines;
+
+      $("svgMonogramLetter").textContent = c.initial || "V";
+      $("svgFooterMonogram").textContent = c.initial || "V";
+      $("svgDrawerMonogram").textContent = c.initial || "V";
+      $("heroPortraitImg").src = c.portraitUrl;
+
+      $("lblYearsMetric1").textContent = c.years;
+      $("lblYearsMetric2").textContent = c.years;
+      $("lblYearsMetric3").textContent = c.years;
+      $("lblYearsMetric4").textContent = c.years;
+      if (c.heroTitle) $("lblHeroTitle").textContent = c.heroTitle;
+      if (c.heroDesc) $("lblHeroDesc").textContent = c.heroDesc;
+      if (c.aboutBio) $("lblAboutBio").textContent = c.aboutBio;
+      if (c.coverageZone) $("lblCoverageZone").textContent = c.coverageZone;
+
+      $("lblQuoteAuthor").textContent = `— DR. ${c.fullName.toUpperCase()}`;
+      $("lblFooterMatricula").textContent = c.matricula;
+      $("lblFooterAddress").textContent = c.address;
+      $("lblFooterPhoneText").textContent = `WhatsApp ${c.displayPhone || c.whatsappPhone}`;
+      $("lblFooterEmail").textContent = c.email;
+      $("lblFooterCopy").textContent = `${c.fullName} Abogado`;
+      $("btnCallNow").href = `tel:+${(c.whatsappPhone || "").replace(/[^0-9]/g, "")}`;
+    }
+
+    function renderPracticeAreas() {
+      $("practiceAreasContainer").innerHTML = state.areas.map(area => `
+        <a href="#secFormulario" class="block bg-white border border-slate-200 border-b-2 border-b-[#c9a961] rounded-xl p-6 text-center space-y-2.5 shadow-sm hover:shadow-md transition">
+          <i class="${area.icon} text-2xl text-[#b08d44]"></i>
+          <h3 class="text-base font-extrabold text-[#0f172a]">${area.title}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${area.desc}</p>
+          <span class="inline-block text-[#b08d44] text-xs pt-1">→</span>
+        </a>
+      `).join("");
+    }
+
+    function renderFaqs() {
+      const container = $("faqAccordionContainer");
+      container.innerHTML = state.faqs.map((item, idx) => `
+        <div class="py-4">
+          <button type="button" data-idx="${idx}" class="btnToggleFaq w-full flex items-center justify-between gap-3 text-left">
+            <span class="font-serif-legal text-lg sm:text-xl font-semibold text-[#0f172a]">${item.q}</span>
+            <span class="faqIcon w-7 h-7 rounded bg-[#f5f2eb] text-[#b08d44] font-bold text-sm flex items-center justify-center shrink-0">+</span>
+          </button>
+          <div class="faqAnswer hidden pt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">${item.a}</div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".btnToggleFaq").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.parentElement.querySelector(".faqAnswer");
+          const icon = btn.querySelector(".faqIcon");
+          const isOpen = !ans.classList.contains("hidden");
+          ans.classList.toggle("hidden", isOpen);
+          icon.textContent = isOpen ? "+" : "−";
+        });
+      });
+    }
+
+    const menuDrawer = $("menuDrawer");
+    $("btnOpenMenu").addEventListener("click", () => { menuDrawer.classList.remove("hidden"); menuDrawer.classList.add("flex"); });
+    $("btnCloseMenu").addEventListener("click", () => menuDrawer.classList.add("hidden"));
+    document.querySelectorAll(".drawerLink").forEach(a => a.addEventListener("click", () => menuDrawer.classList.add("hidden")));
+
+    $("btnSubmitLegalForm").addEventListener("click", () => {
+      const name = $("inFormName").value.trim() || "Consultante";
+      const topic = $("inFormTopic").value;
+      const details = $("inFormDetails").value.trim() || "Quisiera recibir una primera orientación legal.";
+      const phone = (state.config.whatsappPhone || "5491155550192").replace(/[^0-9]/g, "");
+      const msg = `⚖️ *CONSULTA CONFIDENCIAL • DR. ${state.config.fullName.toUpperCase()}*\n\n👤 *Nombre:* ${name}\n📂 *Tema:* ${topic}\n📝 *Consulta:* ${details}`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    function fillEditorInputs() {
+      const c = state.config;
+      $("inCfgPortraitUrl").value = c.portraitUrl;
+      $("inCfgFullName").value = c.fullName;
+      $("inCfgInitial").value = c.initial;
+      $("inCfgYears").value = c.years;
+      $("inCfgHeroTitle").value = c.heroTitle || "";
+      $("inCfgHeroDesc").value = c.heroDesc || "";
+      $("inCfgAboutBio").value = c.aboutBio || "";
+      $("inCfgCoverage").value = c.coverageZone || "CABA";
+      $("inCfgWaPhone").value = c.whatsappPhone;
+      $("inCfgMatricula").value = c.matricula;
+      $("inCfgAddress").value = c.address;
+      $("inCfgEmail").value = c.email;
+    }
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user || null;
+      if (user && canEdit()) {
+        $("iconEditBtn").className = "fa-solid fa-pen-to-square mr-1";
+        $("lblEditBtn").textContent = "Editar";
+      } else {
+        $("iconEditBtn").className = "fa-brands fa-google mr-1.5";
+        $("lblEditBtn").textContent = "Editar";
+      }
+    });
+
+    $("btnToggleEdit").addEventListener("click", () => {
+      if (currentUser && canEdit()) {
+        fillEditorInputs();
+        $("modalEditor").classList.remove("hidden");
+        $("modalEditor").classList.add("flex");
+      } else {
+        $("lblAuthError").textContent = "";
+        $("modalAuth").classList.remove("hidden");
+        $("modalAuth").classList.add("flex");
+      }
+    });
+
+    $("btnCancelAuth").addEventListener("click", () => $("modalAuth").classList.add("hidden"));
+    $("btnGoogleSignIn").addEventListener("click", async () => {
+      try {
+        const cred = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        currentUser = cred.user;
+        if (!canEdit()) {
+          await auth.signOut();
+          currentUser = null;
+          $("lblAuthError").textContent = "Este estudio ya pertenece a otra cuenta.";
+          return;
+        }
+        $("modalAuth").classList.add("hidden");
+        fillEditorInputs();
+        $("modalEditor").classList.remove("hidden");
+        $("modalEditor").classList.add("flex");
+      } catch (e) {
+        $("lblAuthError").textContent = "No se pudo iniciar sesión con Google.";
+      }
+    });
+
+    $("btnCloseEditor").addEventListener("click", () => $("modalEditor").classList.add("hidden"));
+    $("btnLogoutLegal").addEventListener("click", async () => {
+      await auth.signOut();
+      $("modalEditor").classList.add("hidden");
+      showToast("Sesión cerrada");
+    });
+
+    $("btnCopyLegalLink").addEventListener("click", () => {
+      const link = `${window.location.origin}${window.location.pathname}?local=${encodeURIComponent(STUDIO_SLUG)}`;
+      navigator.clipboard?.writeText(link);
+      showToast("🔗 Enlace público copiado");
+    });
+
+    $("inPortraitUpload").addEventListener("change", function(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 1000;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          $("inCfgPortraitUrl").value = canvas.toDataURL("image/jpeg", 0.78);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("btnSaveLegal").addEventListener("click", async () => {
+      state.config.portraitUrl = $("inCfgPortraitUrl").value.trim() || DEFAULT_LEGAL_DATA.config.portraitUrl;
+      state.config.fullName = $("inCfgFullName").value.trim() || "Martín Valenzuela";
+      state.config.initial = $("inCfgInitial").value.trim().toUpperCase() || "V";
+      state.config.years = parseInt($("inCfgYears").value) || 25;
+      state.config.heroTitle = $("inCfgHeroTitle").value.trim() || DEFAULT_LEGAL_DATA.config.heroTitle;
+      state.config.heroDesc = $("inCfgHeroDesc").value.trim() || DEFAULT_LEGAL_DATA.config.heroDesc;
+      state.config.aboutBio = $("inCfgAboutBio").value.trim() || DEFAULT_LEGAL_DATA.config.aboutBio;
+      state.config.coverageZone = $("inCfgCoverage").value.trim() || "CABA";
+      state.config.whatsappPhone = $("inCfgWaPhone").value.trim() || "5491155550192";
+      state.config.displayPhone = state.config.whatsappPhone;
+      state.config.matricula = $("inCfgMatricula").value.trim();
+      state.config.address = $("inCfgAddress").value.trim();
+      state.config.email = $("inCfgEmail").value.trim();
+      if (await saveToFirestore()) {
+        applyConfig();
+        $("modalEditor").classList.add("hidden");
+        showToast("☁️ Cambios guardados en Firebase");
+      }
+    });
+
+    $("btnResetLegal").addEventListener("click", async () => {
+      state.config = { ...DEFAULT_LEGAL_DATA.config, ownerEmail: state.config.ownerEmail };
+      if (await saveToFirestore()) {
+        applyConfig();
+        $("modalEditor").classList.add("hidden");
+        showToast("Estudio restaurado");
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromFirestore();
+      renderPracticeAreas();
+      renderFaqs();
+    });
+  </script>
+</body>
+</html>
